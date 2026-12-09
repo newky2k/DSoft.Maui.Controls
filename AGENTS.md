@@ -88,6 +88,7 @@ When adding or modifying a control, add or update the corresponding demo page in
 | `ColorWheelView` | `ContentView` | Circular color-wheel picker |
 | `GradientFrame` | `ContentView` | Decorative gradient border frame |
 | `PanPinchContainer` | `ContentView` | Pan/pinch/zoom image container (1×–10×) |
+| `DSoftFlyoutPage` | `FlyoutPage` | FlyoutPage with a custom iOS/Mac Catalyst handler (ported from the .NET 11 FlyoutViewHandler, MIT). Adds `FlyoutSide`, `FlyoutWidth`, `FlyoutWidthRatio`, `FlyoutPresentation`, `SplitThreshold`, `ScrimColor`. Android and Windows still use the default handler. Source in `FlyoutPage/` (the UIKit handler is shared by iOS and Mac Catalyst behind `#if IOS \|\| MACCATALYST`) |
 
 ## Coding Conventions
 

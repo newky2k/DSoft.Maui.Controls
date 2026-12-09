@@ -1,4 +1,8 @@
-﻿using DSoft.Maui.Controls.TouchTracking;
+﻿using DSoft.Maui.Controls;
+#if IOS || MACCATALYST
+using DSoft.Maui.Controls.Platforms;
+#endif
+using DSoft.Maui.Controls.TouchTracking;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,6 +21,13 @@ namespace Microsoft.Maui.Hosting
                 effects.Add<ScrollCaptureEffect, ScrollCapturePlatformEffect>();
 
             });
+
+#if IOS || MACCATALYST
+            builder.ConfigureMauiHandlers(handlers =>
+            {
+                handlers.AddHandler<DSoftFlyoutPage, DSoftFlyoutPageHandler>();
+            });
+#endif
 
             return builder;
         }
