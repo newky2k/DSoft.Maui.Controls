@@ -22,6 +22,17 @@ namespace Microsoft.Maui.Hosting
 
             });
 
+            return builder;
+        }
+
+        /// <summary>
+        /// Opt in to the <see cref="DSoftFlyoutPage"/> handler on iOS and Mac Catalyst. This is separate from
+        /// <see cref="UseDSoftControls"/> so apps only get the custom flyout when they ask for it, and then only for pages
+        /// that use <see cref="DSoftFlyoutPage"/>. A standard <c>FlyoutPage</c> is never affected. Without this call a
+        /// <see cref="DSoftFlyoutPage"/> behaves like a standard <c>FlyoutPage</c>, and the extra properties have no effect.
+        /// </summary>
+        public static MauiAppBuilder UseDSoftFlyoutPage(this MauiAppBuilder builder)
+        {
 #if IOS || MACCATALYST
             builder.ConfigureMauiHandlers(handlers =>
             {

@@ -407,6 +407,12 @@ internal class DSoftFlyoutContainerManager
 		{
 			// Re-stack the containers: push has the detail above the flyout, overlay the reverse.
 			PackContainers(parentView);
+
+			// Re-adding the containers puts them above the dim layer, which would hide it. Re-insert it in the right place.
+			if (_clickOffView?.Superview is not null)
+			{
+				_clickOffView.RemoveFromSuperview();
+			}
 		}
 
 		if (_initialLayoutFinished)
@@ -474,8 +480,18 @@ internal class DSoftFlyoutContainerManager
 
 	internal void UpdateApplyShadow(bool applyShadow)
 	{
+		if (_applyShadow == applyShadow)
+		{
+			return;
+		}
+
 		_applyShadow = applyShadow;
+		if (_initialLayoutFinished)
+		{
+			LayoutPanes(animated: true);
+		}
 	}
+
 
 	/// <summary>Sets the background color shown behind the detail content when <see cref="UpdateApplyShadow"/> dims it.
 	/// Defaults to black. Pass <see cref="UIColor.SystemBackground"/> to replicate a light-overlay dim (Shell's historical behavior). Used by Shell.</summary>
@@ -496,7 +512,7 @@ internal class DSoftFlyoutContainerManager
 
 		if (_clickOffView is not null)
 		{
-			_clickOffView.BackgroundColor = color ?? (_dimDetailWithScrim ? UIColor.SystemBackground.ColorWithAlpha(0.5f) : UIColor.Clear);
+			_clickOffView.BackgroundColor = ScrimBackground();
 		}
 	}
 
@@ -635,7 +651,7 @@ internal class DSoftFlyoutContainerManager
 		// dimming, so a custom FlyoutBackdrop isn't wiped out by this layout pass.
 		if (_clickOffView is not null)
 		{
-			_clickOffView.BackgroundColor = _scrimColor ?? (_dimDetailWithScrim ? UIColor.SystemBackground.ColorWithAlpha(0.5f) : UIColor.Clear);
+			_clickOffView.BackgroundColor = ScrimBackground();
 		}
 
 		// Animate or set detail frame
@@ -725,6 +741,26 @@ internal class DSoftFlyoutContainerManager
 		}
 	}
 
+	// Pages narrower than this are treated as a phone. The idiom can't be used: a dual-screen phone reports the phone idiom.
+	const double PhoneWidthLimit = 600;
+	const double DefaultWideWidth = 320;
+
+	HingeState _hinge;
+
+	internal void UpdateHinge(HingeState hinge)
+	{
+		if (_hinge == hinge)
+		{
+			return;
+		}
+
+		_hinge = hinge;
+		if (_initialLayoutFinished)
+		{
+			LayoutPanes(animated: true);
+		}
+	}
+
 	nfloat GetFlyoutWidth(CGRect containerFrame)
 	{
 		if (_flyoutWidth > 0)
@@ -732,11 +768,38 @@ internal class DSoftFlyoutContainerManager
 			return (nfloat)Math.Min(_flyoutWidth, containerFrame.Width);
 		}
 
-		if (_flyoutWidthRatio > 0)
+		// Docked beside the detail with no explicit width, like Apple's Mail app.
+		if (ShouldShowSplitMode)
 		{
-			return (nfloat)(int)(containerFrame.Width * Math.Min(_flyoutWidthRatio, 1));
+			// Tablet or desktop: a fixed sidebar. A dual-screen or foldable phone (phone idiom) spanned across both screens:
+			// half the page, so the menu fills one screen.
+			// A foldable that reports its hinge decides by posture: half the page while partly open, fixed when open flat.
+			bool tablet = OperatingSystem.IsMacCatalyst() || UIDevice.CurrentDevice.UserInterfaceIdiom == UIUserInterfaceIdiom.Pad;
+			bool fixedWidth = _hinge switch
+			{
+				HingeState.PartiallyOpen => false,
+				HingeState.FullyOpen => true,
+				_ => tablet,
+			};
+
+			return fixedWidth
+				? (nfloat)Math.Min(DefaultWideWidth, containerFrame.Width)
+				: (nfloat)(int)(containerFrame.Width * 0.5);
 		}
 
+		if (_flyoutWidthRatio > 0)
+		{
+			// A ratio was set. Phone-sized page: that fraction of the page. Wider page (tablet, dual-screen phone): a fixed width,
+			// so the flyout does not change size with the screen.
+			if (containerFrame.Width < PhoneWidthLimit)
+			{
+				return (nfloat)(int)(containerFrame.Width * Math.Min(_flyoutWidthRatio, 1));
+			}
+
+			return (nfloat)Math.Min(DefaultWideWidth, containerFrame.Width);
+		}
+
+		// Nothing set: same as the standard FlyoutPage.
 		// iPad: always 320pt (matches old SlideFlyoutTransition and UIKit popover default).
 		// iPhone: 80% of shorter dimension regardless of overlay mode — matches old renderer.
 		if (UIDevice.CurrentDevice.UserInterfaceIdiom == UIUserInterfaceIdiom.Pad)
@@ -834,6 +897,20 @@ internal class DSoftFlyoutContainerManager
 		}
 	}
 
+	/// <summary>
+	/// Scrim colour. Only the overlay presentation paints the scrim: the push presentation fades the detail itself, and the scrim
+	/// (which is laid out at the final detail frame) would otherwise show as a band that jumps ahead of the sliding detail.
+	/// </summary>
+	UIColor ScrimBackground()
+	{
+		if (!FlyoutOverlapsDetailsInPopoverMode)
+		{
+			return UIColor.Clear;
+		}
+
+		return _scrimColor ?? (_dimDetailWithScrim ? UIColor.SystemBackground.ColorWithAlpha(0.5f) : UIColor.Clear);
+	}
+
 	void UpdateClickOffViewFrame()
 	{
 		if (_clickOffView is null || _flyoutContainerView is null || _detailContainerView is null)
@@ -910,9 +987,9 @@ internal class DSoftFlyoutContainerManager
 			_detailContainerView.BackgroundColor = _shadowBackgroundColor;
 		}
 
-		if (_clickOffView is not null && _scrimColor is not null)
+		if (_clickOffView is not null)
 		{
-			_clickOffView.BackgroundColor = _scrimColor;
+			_clickOffView.BackgroundColor = ScrimBackground();
 		}
 	}
 

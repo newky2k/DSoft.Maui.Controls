@@ -6,7 +6,7 @@ namespace DSoft.Maui.Controls;
 /// <summary>
 /// A <see cref="Microsoft.Maui.Controls.FlyoutPage"/> with consistent rendering on .NET 10 and .NET 11, and extra options for
 /// tablets, foldables and dual-screen devices: flyout side, flyout width, presentation style and a width based split threshold.
-/// Requires <c>UseDSoftControls()</c>. Without it the page falls back to the default FlyoutPage handler.
+/// Opt in with <c>UseDSoftFlyoutPage()</c> on the app builder. Without it the page falls back to the default FlyoutPage handler.
 /// </summary>
 public class DSoftFlyoutPage : MauiFlyoutPage
 {
@@ -37,7 +37,10 @@ public class DSoftFlyoutPage : MauiFlyoutPage
     public static readonly BindableProperty FlyoutWidthProperty = BindableProperty.Create(
         nameof(FlyoutWidth), typeof(double), typeof(DSoftFlyoutPage), -1d);
 
-    /// <summary>Fixed flyout width in device independent units. Zero or negative means use <see cref="FlyoutWidthRatio"/> or the default.</summary>
+    /// <summary>
+    /// Fixed flyout width in device independent units, used on every screen size. Zero or negative (the default) means the standard
+    /// FlyoutPage width, or <see cref="FlyoutWidthRatio"/> if that is set.
+    /// </summary>
     public double FlyoutWidth
     {
         get => (double)GetValue(FlyoutWidthProperty);
@@ -51,7 +54,11 @@ public class DSoftFlyoutPage : MauiFlyoutPage
     public static readonly BindableProperty FlyoutWidthRatioProperty = BindableProperty.Create(
         nameof(FlyoutWidthRatio), typeof(double), typeof(DSoftFlyoutPage), -1d);
 
-    /// <summary>Flyout width as a fraction (0 to 1) of the page width. Ignored when <see cref="FlyoutWidth"/> is set.</summary>
+    /// <summary>
+    /// Flyout width as a fraction (0 to 1) of the page width on a phone-sized page (under 600), for example 0.7. On a wider page, such as
+    /// a tablet or a spanned dual-screen phone, a fixed width of 320 is used instead so the flyout does not change size with the screen.
+    /// Not set by default, which gives the standard FlyoutPage width. Ignored when <see cref="FlyoutWidth"/> is set.
+    /// </summary>
     public double FlyoutWidthRatio
     {
         get => (double)GetValue(FlyoutWidthRatioProperty);
@@ -81,8 +88,10 @@ public class DSoftFlyoutPage : MauiFlyoutPage
         propertyChanged: OnSplitThresholdChanged);
 
     /// <summary>
-    /// Page width at or above which the flyout is shown permanently beside the detail (split). Below it the flyout is a popover.
-    /// Zero disables this and <see cref="Microsoft.Maui.Controls.FlyoutPage.FlyoutLayoutBehavior"/> is used as normal.
+    /// Page width at or above which the flyout is docked permanently beside the detail, like Apple's Mail app. Below it the flyout is
+    /// a drawer. A docked flyout is a fixed 320 wide on a tablet, or half the page on a phone-idiom device such as a dual-screen phone
+    /// spanned across both screens, unless <see cref="FlyoutWidth"/> is set. Zero disables docking and
+    /// <see cref="Microsoft.Maui.Controls.FlyoutPage.FlyoutLayoutBehavior"/> is used as normal.
     /// </summary>
     public double SplitThreshold
     {
@@ -92,6 +101,20 @@ public class DSoftFlyoutPage : MauiFlyoutPage
 
     private static void OnSplitThresholdChanged(BindableObject bindable, object oldValue, object newValue)
         => ((DSoftFlyoutPage)bindable).UpdateSplit();
+
+    #endregion
+
+    #region DimDetail
+
+    public static readonly BindableProperty DimDetailProperty = BindableProperty.Create(
+        nameof(DimDetail), typeof(bool), typeof(DSoftFlyoutPage), false);
+
+    /// <summary>Dim the detail while the flyout is open. Default false, like the standard FlyoutPage (also see the iOS ApplyShadow setting).</summary>
+    public bool DimDetail
+    {
+        get => (bool)GetValue(DimDetailProperty);
+        set => SetValue(DimDetailProperty, value);
+    }
 
     #endregion
 
@@ -132,16 +155,66 @@ public class DSoftFlyoutPage : MauiFlyoutPage
         }
     }
 
-    /// <inheritdoc />
-    public override bool ShouldShowToolbarButton()
+    private HingeState _hinge;
+
+    /// <summary>
+    /// The hinge state of a foldable or dual-screen device. Reported on iOS 27.1 and later when built for .NET 11, otherwise
+    /// <see cref="HingeState.Unknown"/>. Raises <c>PropertyChanged</c> when it changes. A docked flyout takes half the page while
+    /// <see cref="HingeState.PartiallyOpen"/> and a fixed 320 while <see cref="HingeState.FullyOpen"/>.
+    /// </summary>
+    public HingeState Hinge
+    {
+        get => _hinge;
+        internal set
+        {
+            if (_hinge != value)
+            {
+                _hinge = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    /// <summary>Set by the DSoft handler while it owns the menu button, so the standard left-hand button is suppressed.</summary>
+    internal bool HandlerOwnsMenuButton { get; set; }
+
+    /// <summary>
+    /// True when the flyout is docked beside the detail. With a <see cref="SplitThreshold"/> this is purely width based. The
+    /// standard FlyoutPage never splits on a phone idiom device (such as a dual-screen phone), so it can't be used for that case.
+    /// </summary>
+    internal bool IsSplitActive => SplitThreshold > 0
+        ? _lastWidth >= SplitThreshold
+        : ((IFlyoutPageController)this).ShouldShowSplitMode;
+
+    /// <summary>
+    /// True when the page is at least <see cref="SplitThreshold"/> wide, so the flyout is docked beside the detail.
+    /// Raises <c>PropertyChanged</c> when it changes. False when no threshold is set.
+    /// </summary>
+    public bool IsWideLayout => SplitThreshold > 0 && _lastWidth >= SplitThreshold;
+
+    /// <summary>Whether a menu button should be shown at all: hidden while the flyout is docked beside the detail.</summary>
+    internal bool ShouldShowMenuButton()
     {
         // With a threshold the split state is width based, so ignore the idiom and orientation rules of the base class.
         if (SplitThreshold > 0)
         {
-            return !((IFlyoutPageController)this).ShouldShowSplitMode;
+            return !IsSplitActive;
         }
 
         return base.ShouldShowToolbarButton();
+    }
+
+    /// <inheritdoc />
+    public override bool ShouldShowToolbarButton()
+    {
+        // The standard navigation handler always puts the button on the left. When our handler is placing it on the
+        // right, report false so the standard left-hand button is removed and only ours shows.
+        if (HandlerOwnsMenuButton && IsFlyoutOnRight)
+        {
+            return false;
+        }
+
+        return ShouldShowMenuButton();
     }
 
     /// <summary>Reports the width of the native container. The page is not always measured by MAUI, so the handler supplies it.</summary>
@@ -154,14 +227,60 @@ public class DSoftFlyoutPage : MauiFlyoutPage
         }
     }
 
+    // True once this page has switched FlyoutLayoutBehavior itself, so it knows to put it back.
+    private bool _splitManaged;
+
     private void UpdateSplit()
     {
-        if (SplitThreshold <= 0 || _lastWidth <= 0)
+        if (SplitThreshold <= 0)
+        {
+            ReleaseSplit();
+            return;
+        }
+
+        if (_lastWidth <= 0)
         {
             return;
         }
 
-        FlyoutLayoutBehavior = _lastWidth >= SplitThreshold ? FlyoutLayoutBehavior.Split : FlyoutLayoutBehavior.Popover;
+        _splitManaged = true;
+        OnPropertyChanged(nameof(IsWideLayout));
+
+        bool dock = _lastWidth >= SplitThreshold;
+        if (!dock)
+        {
+            // The base page locks IsPresented while split and only unlocks it when it appears again, so unlock it here
+            // or changing IsPresented throws and the flyout can no longer be closed.
+            ((IFlyoutPageController)this).CanChangeIsPresented = true;
+        }
+
+        FlyoutLayoutBehavior = dock ? FlyoutLayoutBehavior.Split : FlyoutLayoutBehavior.Popover;
+
+        // On a phone idiom the base page does not open the flyout for Split, so do it here to keep IsPresented in step.
+        if (IsSplitActive && !IsPresented)
+        {
+            IsPresented = true;
+        }
+    }
+
+    /// <summary>The threshold was turned off: leave split and go back to the standard FlyoutLayoutBehavior with the flyout closed.</summary>
+    private void ReleaseSplit()
+    {
+        if (!_splitManaged)
+        {
+            return;
+        }
+
+        _splitManaged = false;
+        OnPropertyChanged(nameof(IsWideLayout));
+
+        ((IFlyoutPageController)this).CanChangeIsPresented = true;
+        FlyoutLayoutBehavior = FlyoutLayoutBehavior.Default;
+
+        if (IsPresented && !IsSplitActive)
+        {
+            IsPresented = false;
+        }
     }
 
     #endregion

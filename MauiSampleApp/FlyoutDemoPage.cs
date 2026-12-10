@@ -3,80 +3,181 @@ using DSoft.Maui.Controls.Core.Enums;
 
 namespace MauiSampleApp;
 
-/// <summary>Demo of <see cref="DSoftFlyoutPage"/>: flyout side, width, presentation and split threshold.</summary>
+/// <summary>
+/// Demo of <see cref="DSoftFlyoutPage"/>: which side the menu opens from, whether it slides over the content or pushes it,
+/// and whether the content is dimmed. Docking when the page is wide (for example a dual-screen phone spanned across both screens)
+/// is off by default so the other options are easy to see.
+/// </summary>
 public class FlyoutDemoPage : DSoftFlyoutPage
 {
-    private readonly Label _status = new() { FontSize = 12, TextColor = Colors.Gray };
+    // Wider than one dual-screen display, narrower than both together.
+    private const double DockWidth = 700;
+
+    private static readonly (string Title, string Glyph, string Blurb)[] Items =
+    {
+        ("Inbox", "✉", "12 unread messages"),
+        ("Calendar", "▦", "3 events today"),
+        ("Notes", "✎", "Pinned: demo script"),
+        ("Settings", "⚙", "Account and devices"),
+    };
+
+    // The default scrim is a translucent white wash, like the standard FlyoutPage. A dark one is easier to see over a white page.
+    private static readonly Color DimColor = Colors.Black.WithAlpha(0.35f);
+
+    private readonly Label _heading = new() { FontSize = 34, FontAttributes = FontAttributes.Bold };
+    private readonly Label _blurb = new() { FontSize = 17, TextColor = Colors.Gray };
+    private readonly Label _status = new() { FontSize = 14, TextColor = Colors.Gray };
 
     public FlyoutDemoPage()
     {
-        FlyoutLayoutBehavior = FlyoutLayoutBehavior.Popover;
-        SplitThreshold = 1000;
-        FlyoutPresentation = FlyoutPresentation.Push;
-        FlyoutWidthRatio = 0.7;
+        FlyoutSide = FlyoutSide.Left;
+        FlyoutPresentation = FlyoutPresentation.Overlay;
+        DimDetail = true;
+        ScrimColor = DimColor;
+        FlyoutWidthRatio = 0.7; // phone-sized page: 70%; tablet or a wide dual-screen page: a fixed 320
 
-        Flyout = new ContentPage
+        Flyout = BuildFlyout();
+        Detail = new NavigationPage(BuildDetail()) { BarBackgroundColor = Colors.White, BarTextColor = Colors.Black };
+
+        Select(0);
+        UpdateStatus();
+        PropertyChanged += (_, e) =>
         {
-            Title = "Menu",
-            IconImageSource = new FontImageSource { Glyph = "\u2630", Size = 24, Color = Colors.Black },
-            BackgroundColor = Color.FromArgb("#1E88E5"),
-            Content = new VerticalStackLayout
+            if (e.PropertyName is nameof(IsWideLayout) or nameof(Hinge))
             {
-                Padding = 20,
-                Spacing = 12,
+                UpdateStatus();
+            }
+        };
+    }
+
+    private ContentPage BuildFlyout()
+    {
+        var list = new VerticalStackLayout { Spacing = 4, Margin = new Thickness(0, 12, 0, 0) };
+
+        for (var i = 0; i < Items.Length; i++)
+        {
+            var index = i;
+            var row = new HorizontalStackLayout
+            {
+                Spacing = 14,
+                Padding = new Thickness(16, 14),
                 Children =
                 {
-                    new Label { Text = "Flyout", FontSize = 24, TextColor = Colors.White },
-                    new Label { Text = "Pan from the detail or tap the menu button. Tap outside to close.", TextColor = Colors.White },
+                    new Label { Text = Items[i].Glyph, FontSize = 22, TextColor = Colors.White, VerticalOptions = LayoutOptions.Center },
+                    new Label { Text = Items[i].Title, FontSize = 20, TextColor = Colors.White, VerticalOptions = LayoutOptions.Center },
+                },
+            };
+            row.GestureRecognizers.Add(new TapGestureRecognizer { Command = new Command(() => Select(index, closeFlyout: true)) });
+            list.Add(row);
+        }
+
+        return new ContentPage
+        {
+            Title = "Menu",
+            IconImageSource = new FontImageSource { Glyph = "☰", Size = 24, Color = Colors.Black },
+            BackgroundColor = Color.FromArgb("#0D47A1"),
+            Content = new VerticalStackLayout
+            {
+                Padding = new Thickness(12, 56, 12, 12),
+                Children =
+                {
+                    new Label { Text = "DSoft", FontSize = 30, FontAttributes = FontAttributes.Bold, TextColor = Colors.White, Margin = new Thickness(16, 0) },
+                    list,
                 },
             },
         };
-
-        Detail = new NavigationPage(BuildDetail());
-        UpdateStatus();
-        SizeChanged += (_, _) => UpdateStatus();
-        PropertyChanged += (_, e) => { if (e.PropertyName == nameof(FlyoutLayoutBehavior)) UpdateStatus(); };
     }
 
     private ContentPage BuildDetail()
     {
-        var page = new ContentPage { Title = "Flyout demo" };
-        page.ToolbarItems.Add(new ToolbarItem { Text = "Close", Command = new Command(async () => await Navigation.PopModalAsync()) });
-
-        var side = new Picker { Title = "Flyout side", ItemsSource = Enum.GetNames<FlyoutSide>(), SelectedIndex = 0 };
-        side.SelectedIndexChanged += (_, _) => FlyoutSide = (FlyoutSide)side.SelectedIndex;
-
-        var presentation = new Picker { Title = "Presentation", ItemsSource = Enum.GetNames<FlyoutPresentation>(), SelectedIndex = (int)FlyoutPresentation };
-        presentation.SelectedIndexChanged += (_, _) => FlyoutPresentation = (FlyoutPresentation)presentation.SelectedIndex;
-
-        var width = new Slider { Minimum = 0.2, Maximum = 0.9, Value = FlyoutWidthRatio };
-        width.ValueChanged += (_, e) => { FlyoutWidthRatio = e.NewValue; UpdateStatus(); };
-
-        var split = new Slider { Minimum = 300, Maximum = 1400, Value = SplitThreshold };
-        split.ValueChanged += (_, e) => { SplitThreshold = e.NewValue; UpdateStatus(); };
-
-        page.Content = new ScrollView
+        var side = new Picker { Title = "Menu side", ItemsSource = new[] { "Left", "Right" }, SelectedIndex = 0 };
+        side.SelectedIndexChanged += (_, _) =>
         {
-            Content = new VerticalStackLayout
+            FlyoutSide = side.SelectedIndex == 1 ? FlyoutSide.Right : FlyoutSide.Left;
+            UpdateStatus();
+        };
+
+        var presentation = new Picker { Title = "Presentation", ItemsSource = new[] { "Overlay (slides over)", "Push (moves content)" }, SelectedIndex = 0 };
+        presentation.SelectedIndexChanged += (_, _) =>
+        {
+            FlyoutPresentation = presentation.SelectedIndex == 1 ? FlyoutPresentation.Push : FlyoutPresentation.Overlay;
+            UpdateStatus();
+        };
+
+        var dim = new Switch { IsToggled = DimDetail, VerticalOptions = LayoutOptions.Center };
+        dim.Toggled += (_, e) => { DimDetail = e.Value; ScrimColor = e.Value ? DimColor : null; UpdateStatus(); };
+
+        var dock = new Switch { IsToggled = false, VerticalOptions = LayoutOptions.Center };
+        dock.Toggled += (_, e) => { SplitThreshold = e.Value ? DockWidth : 0; UpdateStatus(); };
+
+        var close = new Button { Text = "Close demo", HorizontalOptions = LayoutOptions.Start, Margin = new Thickness(0, 8, 0, 0) };
+        close.Clicked += async (_, _) => await Navigation.PopModalAsync();
+
+        return new ContentPage
+        {
+            Title = "Flyout demo",
+            BackgroundColor = Colors.White,
+            Content = new ScrollView
             {
-                Padding = 16,
-                Spacing = 8,
-                Children =
+                Content = new VerticalStackLayout
                 {
-                    side,
-                    presentation,
-                    new Label { Text = "Flyout width ratio" },
-                    width,
-                    new Label { Text = "Split threshold (page width)" },
-                    split,
-                    _status,
+                    Padding = 28,
+                    Spacing = 12,
+                    Children =
+                    {
+                        _heading,
+                        _blurb,
+                        new Label { Text = "Options", FontAttributes = FontAttributes.Bold, Margin = new Thickness(0, 12, 0, 0) },
+                        side,
+                        presentation,
+                        SwitchRow(dim, "Dim the content while the menu is open"),
+                        SwitchRow(dock, $"Dock the menu when the page is {DockWidth:0}+ wide (dual screen spanned)"),
+                        _status,
+                        close,
+                    },
                 },
             },
         };
+    }
 
-        return page;
+    private static View SwitchRow(Switch toggle, string text)
+    {
+        var row = new Grid { ColumnDefinitions = { new ColumnDefinition(GridLength.Auto), new ColumnDefinition(GridLength.Star) }, ColumnSpacing = 12 };
+        row.Add(toggle, 0);
+        row.Add(new Label { Text = text, VerticalOptions = LayoutOptions.Center }, 1);
+        return row;
+    }
+
+    private void Select(int index, bool closeFlyout = false)
+    {
+        _heading.Text = Items[index].Title;
+        _blurb.Text = Items[index].Blurb;
+
+        if (closeFlyout && !IsWideLayout)
+        {
+            IsPresented = false;
+        }
     }
 
     private void UpdateStatus()
-        => _status.Text = $"Split at {SplitThreshold:0}, width ratio {FlyoutWidthRatio:0.00}, behavior {FlyoutLayoutBehavior}";
+    {
+        var side = FlyoutSide == FlyoutSide.Right ? "right" : "left";
+        var hinge = $"Hinge: {Hinge}.";
+
+        if (IsWideLayout)
+        {
+            var width = Hinge switch
+            {
+                HingeState.PartiallyOpen => "half the page (partly open)",
+                HingeState.FullyOpen => "a fixed 320 (fully open)",
+                _ => "half the page on a dual-screen phone, 320 on a tablet",
+            };
+            _status.Text = $"{hinge} Docked: the menu stays open on the {side}, {width}. Presentation and dim only apply to the drawer.";
+        }
+        else
+        {
+            var how = FlyoutPresentation == FlyoutPresentation.Push ? "pushes the content" : "slides over the content";
+            _status.Text = $"{hinge} Drawer: the menu opens from the {side} and {how}. Dim is {(DimDetail ? "on" : "off")}.";
+        }
+    }
 }

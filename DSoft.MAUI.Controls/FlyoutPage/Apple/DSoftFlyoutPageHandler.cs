@@ -35,6 +35,8 @@ public class DSoftFlyoutPageHandler : ViewHandler<DSoftFlyoutPage, UIView>, IDSo
         [nameof(DSoftFlyoutPage.FlyoutSide)] = MapFlyoutSide,
         [nameof(DSoftFlyoutPage.FlyoutPresentation)] = MapFlyoutPresentation,
         [nameof(DSoftFlyoutPage.ScrimColor)] = MapScrimColor,
+        [nameof(DSoftFlyoutPage.DimDetail)] = MapDimDetail,
+        [Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.FlyoutPage.ApplyShadowProperty.PropertyName] = MapDimDetail,
         [nameof(IView.FlowDirection)] = MapFlowDirection,
     };
 
@@ -48,6 +50,7 @@ public class DSoftFlyoutPageHandler : ViewHandler<DSoftFlyoutPage, UIView>, IDSo
     private DSoftFlyoutContainerViewController _containerVC;
     private WeakReference<Page> _subscribedFlyout;
     private PropertyChangedEventHandler _flyoutChangedHandler;
+    private UIBarButtonItem _rightMenuButton;
 
     #endregion
 
@@ -59,14 +62,14 @@ public class DSoftFlyoutPageHandler : ViewHandler<DSoftFlyoutPage, UIView>, IDSo
 
     protected override UIView CreatePlatformView()
     {
+        // Set before any mapping so the standard left-hand menu button is never created.
+        VirtualView.HandlerOwnsMenuButton = true;
+
         _manager = new DSoftFlyoutContainerManager(this);
         _containerVC = new DSoftFlyoutContainerViewController(_manager);
 
         // Force the view to load so the container views exist before the first mapping runs.
         _containerVC.LoadViewIfNeeded();
-
-        // Dim the detail behind an overlaid flyout, as FlyoutPage does.
-        _manager.UpdateApplyShadow(true);
 
         return _containerVC.View;
     }
@@ -75,13 +78,23 @@ public class DSoftFlyoutPageHandler : ViewHandler<DSoftFlyoutPage, UIView>, IDSo
     {
         base.ConnectHandler(platformView);
 
+        VirtualView.HandlerOwnsMenuButton = true;
+
         // Takes part in the view controller hierarchy so status bar and rotation reach the manager.
         ViewController = _containerVC;
+
+        StartHingeUpdates(platformView);
     }
 
     protected override void DisconnectHandler(UIView platformView)
     {
+        StopHingeUpdates(platformView);
         UnsubscribeFlyoutChanges();
+
+        if (VirtualView is not null)
+        {
+            VirtualView.HandlerOwnsMenuButton = false;
+        }
 
         _manager?.TearDown();
         _manager = null;
@@ -90,6 +103,63 @@ public class DSoftFlyoutPageHandler : ViewHandler<DSoftFlyoutPage, UIView>, IDSo
 
         base.DisconnectHandler(platformView);
     }
+
+    #endregion
+
+    #region Hinge
+
+    private void ApplyHinge(HingeState state)
+    {
+        if (VirtualView is not null)
+        {
+            VirtualView.Hinge = state;
+        }
+
+        _manager?.UpdateHinge(state);
+    }
+
+#if NET11_0_OR_GREATER && IOS
+    private UIHingeInteraction _hingeInteraction;
+
+    // UIHinge is new in iOS 27.1 and only in the .NET 11 bindings.
+    private void StartHingeUpdates(UIView view)
+    {
+        if (!OperatingSystem.IsIOSVersionAtLeast(27, 1))
+        {
+            return;
+        }
+
+        _hingeInteraction = new UIHingeInteraction((_, update) =>
+        {
+            ApplyHinge(update.Hinge?.Status switch
+            {
+                UIHingeStatus.Closed => HingeState.Closed,
+                UIHingeStatus.PartiallyOpen => HingeState.PartiallyOpen,
+                UIHingeStatus.FullyOpen => HingeState.FullyOpen,
+                _ => HingeState.Unknown,
+            });
+        });
+
+        view.AddInteraction(_hingeInteraction);
+    }
+
+    private void StopHingeUpdates(UIView view)
+    {
+        if (_hingeInteraction is not null)
+        {
+            view.RemoveInteraction(_hingeInteraction);
+            _hingeInteraction = null;
+        }
+    }
+#else
+    private void StartHingeUpdates(UIView view)
+    {
+    }
+
+    private void StopHingeUpdates(UIView view)
+    {
+    }
+#endif
 
     #endregion
 
@@ -120,8 +190,8 @@ public class DSoftFlyoutPageHandler : ViewHandler<DSoftFlyoutPage, UIView>, IDSo
 
     private static void MapFlyoutBehavior(DSoftFlyoutPageHandler handler, DSoftFlyoutPage page)
     {
-        var behavior = ((IFlyoutView)page).FlyoutBehavior;
-        handler._manager?.UpdateFlyoutBehavior(behavior);
+        // Not IFlyoutView.FlyoutBehavior: that never reports a split on a phone idiom device.
+        handler._manager?.UpdateFlyoutBehavior(page.IsSplitActive ? FlyoutBehavior.Locked : FlyoutBehavior.Flyout);
     }
 
     private static void MapIsGestureEnabled(DSoftFlyoutPageHandler handler, DSoftFlyoutPage page)
@@ -135,6 +205,9 @@ public class DSoftFlyoutPageHandler : ViewHandler<DSoftFlyoutPage, UIView>, IDSo
 
     private static void MapFlyoutPresentation(DSoftFlyoutPageHandler handler, DSoftFlyoutPage page)
         => handler._manager?.UpdateFlyoutPresentation(page.FlyoutPresentation);
+
+    private static void MapDimDetail(DSoftFlyoutPageHandler handler, DSoftFlyoutPage page)
+        => handler._manager?.UpdateApplyShadow(page.DimDetail || Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.FlyoutPage.GetApplyShadow(page));
 
     private static void MapScrimColor(DSoftFlyoutPageHandler handler, DSoftFlyoutPage page)
         => handler._manager?.SetScrimColor(page.ScrimColor?.ToPlatform());
@@ -164,7 +237,7 @@ public class DSoftFlyoutPageHandler : ViewHandler<DSoftFlyoutPage, UIView>, IDSo
 
         // During a rotation the split state can still be reported while the size settles. Writing false then
         // would throw from the IsPresented validation in FlyoutPage.
-        if (!isPresented && ((IFlyoutPageController)page).ShouldShowSplitMode)
+        if (!isPresented && page.IsSplitActive)
         {
             return;
         }
@@ -230,17 +303,17 @@ public class DSoftFlyoutPageHandler : ViewHandler<DSoftFlyoutPage, UIView>, IDSo
 
         var onRight = page.IsFlyoutOnRight;
 
-        // Clear the opposite side if the flyout moved.
+        // Clear the other side if the flyout moved. Only our own right-hand button is removed, never the page's toolbar items.
         if (onRight)
         {
             targetVC.NavigationItem.LeftBarButtonItem = null;
         }
         else
         {
-            targetVC.NavigationItem.RightBarButtonItem = null;
+            SetBarButton(targetVC, true, null);
         }
 
-        if (!page.ShouldShowToolbarButton() || page.Flyout is null)
+        if (!page.ShouldShowMenuButton() || page.Flyout is null)
         {
             SetBarButton(targetVC, onRight, null);
             return;
@@ -297,16 +370,26 @@ public class DSoftFlyoutPageHandler : ViewHandler<DSoftFlyoutPage, UIView>, IDSo
         });
     }
 
-    private static void SetBarButton(UIViewController vc, bool onRight, UIBarButtonItem item)
+    private void SetBarButton(UIViewController vc, bool onRight, UIBarButtonItem item)
     {
-        if (onRight)
-        {
-            vc.NavigationItem.RightBarButtonItem = item;
-        }
-        else
+        if (!onRight)
         {
             vc.NavigationItem.LeftBarButtonItem = item;
+            return;
         }
+
+        // Merge with the page's own right-hand toolbar items instead of replacing them. The first item is the rightmost.
+        var items = (vc.NavigationItem.RightBarButtonItems ?? Array.Empty<UIBarButtonItem>())
+            .Where(i => !ReferenceEquals(i, _rightMenuButton))
+            .ToList();
+
+        if (item is not null)
+        {
+            items.Insert(0, item);
+        }
+
+        vc.NavigationItem.RightBarButtonItems = items.ToArray();
+        _rightMenuButton = item;
     }
 
     private void SubscribeToFlyoutChanges(DSoftFlyoutPage page)
