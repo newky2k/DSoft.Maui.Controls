@@ -703,7 +703,8 @@ internal class DSoftFlyoutContainerManager
 			}
 		}
 
-		// Animate or set flyout frame
+		// Animate or set flyout frame. Push animates it too: its frame only changes when the flyout width does (for example when a
+		// foldable changes posture), and snapping it while the detail slides leaves a gap.
 		if (animated && useOverlay)
 		{
 			UIView.Animate(0.250, 0, UIViewAnimationOptions.CurveEaseOut, () =>
@@ -714,6 +715,10 @@ internal class DSoftFlyoutContainerManager
 					detailChildView.Layer.Opacity = (float)opacity;
 				}
 			}, () => { });
+		}
+		else if (animated)
+		{
+			UIView.Animate(0.250, 0, UIViewAnimationOptions.CurveEaseOut, () => _flyoutContainerView.Frame = flyoutFrame, () => { });
 		}
 		else
 		{
@@ -746,6 +751,22 @@ internal class DSoftFlyoutContainerManager
 	const double DefaultWideWidth = 320;
 
 	HingeState _hinge;
+	bool _followHinge = true;
+
+	internal void UpdateFollowHinge(bool follow)
+	{
+		if (_followHinge == follow)
+		{
+			return;
+		}
+
+		_followHinge = follow;
+		if (_initialLayoutFinished)
+		{
+			LayoutPanes(animated: true);
+		}
+	}
+
 
 	internal void UpdateHinge(HingeState hinge)
 	{
@@ -768,21 +789,28 @@ internal class DSoftFlyoutContainerManager
 			return (nfloat)Math.Min(_flyoutWidth, containerFrame.Width);
 		}
 
-		// Docked beside the detail with no explicit width, like Apple's Mail app.
+		// A foldable or dual-screen phone that is open, with the page spanning both screens, is not a standard phone, so it does not
+		// get the phone width (80% of the page would be far too wide). The menu takes a fixed width, or half the page while the
+		// device is partly open unless the page was told not to follow the hinge. Closed (one screen) and devices that report no
+		// hinge fall through to the normal phone rules.
+		bool spanned = containerFrame.Width >= PhoneWidthLimit;
+		bool foldableOpen = _hinge == HingeState.PartiallyOpen || _hinge == HingeState.FullyOpen;
+		if (spanned && foldableOpen)
+		{
+			if (_followHinge && _hinge == HingeState.PartiallyOpen)
+			{
+				return (nfloat)(int)(containerFrame.Width * 0.5);
+			}
+
+			return (nfloat)Math.Min(DefaultWideWidth, containerFrame.Width);
+		}
+
+		// Docked beside the detail with no explicit width, like Apple's Mail app. Tablet or desktop: a fixed sidebar. A phone
+		// idiom device without a hinge reading (a dual-screen phone spanned across both screens): half the page.
 		if (ShouldShowSplitMode)
 		{
-			// Tablet or desktop: a fixed sidebar. A dual-screen or foldable phone (phone idiom) spanned across both screens:
-			// half the page, so the menu fills one screen.
-			// A foldable that reports its hinge decides by posture: half the page while partly open, fixed when open flat.
 			bool tablet = OperatingSystem.IsMacCatalyst() || UIDevice.CurrentDevice.UserInterfaceIdiom == UIUserInterfaceIdiom.Pad;
-			bool fixedWidth = _hinge switch
-			{
-				HingeState.PartiallyOpen => false,
-				HingeState.FullyOpen => true,
-				_ => tablet,
-			};
-
-			return fixedWidth
+			return tablet
 				? (nfloat)Math.Min(DefaultWideWidth, containerFrame.Width)
 				: (nfloat)(int)(containerFrame.Width * 0.5);
 		}

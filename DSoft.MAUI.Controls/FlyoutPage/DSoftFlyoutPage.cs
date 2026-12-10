@@ -104,6 +104,24 @@ public class DSoftFlyoutPage : MauiFlyoutPage
 
     #endregion
 
+    #region FollowHinge
+
+    public static readonly BindableProperty FollowHingeProperty = BindableProperty.Create(
+        nameof(FollowHinge), typeof(bool), typeof(DSoftFlyoutPage), true);
+
+    /// <summary>
+    /// On a foldable or dual-screen phone that is open and spanning both screens, the flyout is half the page while the device is
+    /// partly open, and a fixed 320 when it is open flat (drawer or docked). Default true. Set false to stop the half-page change
+    /// with posture: the flyout then stays at the fixed 320 on a spanned foldable. Closed, one screen, uses the normal phone width.
+    /// </summary>
+    public bool FollowHinge
+    {
+        get => (bool)GetValue(FollowHingeProperty);
+        set => SetValue(FollowHingeProperty, value);
+    }
+
+    #endregion
+
     #region DimDetail
 
     public static readonly BindableProperty DimDetailProperty = BindableProperty.Create(
@@ -152,6 +170,9 @@ public class DSoftFlyoutPage : MauiFlyoutPage
         {
             _lastWidth = width;
             UpdateSplit();
+
+            // A size change such as a rotation can start or stop the standard split, so refresh the flyout behaviour.
+            Handler?.UpdateValue(nameof(IFlyoutView.FlyoutBehavior));
         }
     }
 
@@ -159,8 +180,9 @@ public class DSoftFlyoutPage : MauiFlyoutPage
 
     /// <summary>
     /// The hinge state of a foldable or dual-screen device. Reported on iOS 27.1 and later when built for .NET 11, otherwise
-    /// <see cref="HingeState.Unknown"/>. Raises <c>PropertyChanged</c> when it changes. A docked flyout takes half the page while
-    /// <see cref="HingeState.PartiallyOpen"/> and a fixed 320 while <see cref="HingeState.FullyOpen"/>.
+    /// <see cref="HingeState.Unknown"/>. Raises <c>PropertyChanged</c> when it changes. When the page spans both screens, the flyout (docked or
+    /// a drawer, with no width set) takes half the page while <see cref="HingeState.PartiallyOpen"/> and a fixed 320 while
+    /// <see cref="HingeState.FullyOpen"/>. Closed, or unknown, uses the standard phone width.
     /// </summary>
     public HingeState Hinge
     {
@@ -224,6 +246,9 @@ public class DSoftFlyoutPage : MauiFlyoutPage
         {
             _lastWidth = width;
             UpdateSplit();
+
+            // A size change such as a rotation can start or stop the standard split, so refresh the flyout behaviour.
+            Handler?.UpdateValue(nameof(IFlyoutView.FlyoutBehavior));
         }
     }
 

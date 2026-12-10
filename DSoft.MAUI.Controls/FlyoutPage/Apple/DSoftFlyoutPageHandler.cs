@@ -29,6 +29,8 @@ public class DSoftFlyoutPageHandler : ViewHandler<DSoftFlyoutPage, UIView>, IDSo
     {
         [nameof(FlyoutPage.IsPresented)] = MapIsPresented,
         [nameof(FlyoutPage.FlyoutLayoutBehavior)] = MapFlyoutBehavior,
+        // The standard page raises this one on rotation (and when it is first measured), which is when a split can start or stop.
+        [nameof(IFlyoutView.FlyoutBehavior)] = MapFlyoutBehavior,
         [nameof(FlyoutPage.IsGestureEnabled)] = MapIsGestureEnabled,
         [nameof(DSoftFlyoutPage.FlyoutWidth)] = MapFlyoutWidth,
         [nameof(DSoftFlyoutPage.FlyoutWidthRatio)] = MapFlyoutWidth,
@@ -36,6 +38,7 @@ public class DSoftFlyoutPageHandler : ViewHandler<DSoftFlyoutPage, UIView>, IDSo
         [nameof(DSoftFlyoutPage.FlyoutPresentation)] = MapFlyoutPresentation,
         [nameof(DSoftFlyoutPage.ScrimColor)] = MapScrimColor,
         [nameof(DSoftFlyoutPage.DimDetail)] = MapDimDetail,
+        [nameof(DSoftFlyoutPage.FollowHinge)] = MapFollowHinge,
         [Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.FlyoutPage.ApplyShadowProperty.PropertyName] = MapDimDetail,
         [nameof(IView.FlowDirection)] = MapFlowDirection,
     };
@@ -205,6 +208,9 @@ public class DSoftFlyoutPageHandler : ViewHandler<DSoftFlyoutPage, UIView>, IDSo
 
     private static void MapFlyoutPresentation(DSoftFlyoutPageHandler handler, DSoftFlyoutPage page)
         => handler._manager?.UpdateFlyoutPresentation(page.FlyoutPresentation);
+
+    private static void MapFollowHinge(DSoftFlyoutPageHandler handler, DSoftFlyoutPage page)
+        => handler._manager?.UpdateFollowHinge(page.FollowHinge);
 
     private static void MapDimDetail(DSoftFlyoutPageHandler handler, DSoftFlyoutPage page)
         => handler._manager?.UpdateApplyShadow(page.DimDetail || Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.FlyoutPage.GetApplyShadow(page));

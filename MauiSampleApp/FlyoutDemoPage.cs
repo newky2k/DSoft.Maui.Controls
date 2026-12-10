@@ -106,6 +106,9 @@ public class FlyoutDemoPage : DSoftFlyoutPage
         var dim = new Switch { IsToggled = DimDetail, VerticalOptions = LayoutOptions.Center };
         dim.Toggled += (_, e) => { DimDetail = e.Value; ScrimColor = e.Value ? DimColor : null; UpdateStatus(); };
 
+        var hinge = new Switch { IsToggled = FollowHinge, VerticalOptions = LayoutOptions.Center };
+        hinge.Toggled += (_, e) => { FollowHinge = e.Value; UpdateStatus(); };
+
         var dock = new Switch { IsToggled = false, VerticalOptions = LayoutOptions.Center };
         dock.Toggled += (_, e) => { SplitThreshold = e.Value ? DockWidth : 0; UpdateStatus(); };
 
@@ -131,6 +134,7 @@ public class FlyoutDemoPage : DSoftFlyoutPage
                         presentation,
                         SwitchRow(dim, "Dim the content while the menu is open"),
                         SwitchRow(dock, $"Dock the menu when the page is {DockWidth:0}+ wide (dual screen spanned)"),
+                        SwitchRow(hinge, "Half page when a foldable is partly open (off: always 320 when spanned)"),
                         _status,
                         close,
                     },
