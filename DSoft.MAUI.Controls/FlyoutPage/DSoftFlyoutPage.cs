@@ -179,7 +179,7 @@ public class DSoftFlyoutPage : MauiFlyoutPage
     private HingeState _hinge;
 
     /// <summary>
-    /// The hinge state of a foldable or dual-screen device. Reported on iOS 27.1 and later when built for .NET 11, otherwise
+    /// The hinge state of a foldable or dual-screen device. Reported on iOS 27.1 and later and on Android, both only when built for .NET 11 (Android reads it from Jetpack WindowManager), otherwise
     /// <see cref="HingeState.Unknown"/>. Raises <c>PropertyChanged</c> when it changes. When the page spans both screens, the flyout (docked or
     /// a drawer, with no width set) takes half the page while <see cref="HingeState.PartiallyOpen"/> and a fixed 320 while
     /// <see cref="HingeState.FullyOpen"/>. Closed, or unknown, uses the standard phone width.
