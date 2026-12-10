@@ -31,6 +31,8 @@ public class FlyoutDemoPage : DSoftFlyoutPage
     public FlyoutDemoPage()
     {
         FlyoutSide = FlyoutSide.Left;
+        // The standard page docks the menu on a tablet-sized screen in landscape. This demo starts as a drawer; the dock switch opts in.
+        FlyoutLayoutBehavior = FlyoutLayoutBehavior.Popover;
         FlyoutPresentation = FlyoutPresentation.Overlay;
         DimDetail = true;
         ScrimColor = DimColor;

@@ -200,6 +200,9 @@ public class DSoftFlyoutPage : MauiFlyoutPage
     /// <summary>Set by the DSoft handler while it owns the menu button, so the standard left-hand button is suppressed.</summary>
     internal bool HandlerOwnsMenuButton { get; set; }
 
+    /// <summary>Makes the navigation toolbar work out again whether it shows the standard menu button.</summary>
+    internal void RefreshMenuButton() => OnPropertyChanged(nameof(FlyoutLayoutBehavior));
+
     /// <summary>
     /// True when the flyout is docked beside the detail. With a <see cref="SplitThreshold"/> this is purely width based. The
     /// standard FlyoutPage never splits on a phone idiom device (such as a dual-screen phone), so it can't be used for that case.
@@ -254,6 +257,7 @@ public class DSoftFlyoutPage : MauiFlyoutPage
 
     // True once this page has switched FlyoutLayoutBehavior itself, so it knows to put it back.
     private bool _splitManaged;
+    private FlyoutLayoutBehavior _behaviorBeforeSplit;
 
     private void UpdateSplit()
     {
@@ -266,6 +270,11 @@ public class DSoftFlyoutPage : MauiFlyoutPage
         if (_lastWidth <= 0)
         {
             return;
+        }
+
+        if (!_splitManaged)
+        {
+            _behaviorBeforeSplit = FlyoutLayoutBehavior;
         }
 
         _splitManaged = true;
@@ -300,7 +309,7 @@ public class DSoftFlyoutPage : MauiFlyoutPage
         OnPropertyChanged(nameof(IsWideLayout));
 
         ((IFlyoutPageController)this).CanChangeIsPresented = true;
-        FlyoutLayoutBehavior = FlyoutLayoutBehavior.Default;
+        FlyoutLayoutBehavior = _behaviorBeforeSplit;
 
         if (IsPresented && !IsSplitActive)
         {

@@ -33,7 +33,7 @@ namespace Microsoft.Maui.Hosting
         /// </summary>
         public static MauiAppBuilder UseDSoftFlyoutPage(this MauiAppBuilder builder)
         {
-#if IOS || MACCATALYST
+#if IOS || MACCATALYST || (ANDROID && NET11_0_OR_GREATER)
             builder.ConfigureMauiHandlers(handlers =>
             {
                 handlers.AddHandler<DSoftFlyoutPage, DSoftFlyoutPageHandler>();
