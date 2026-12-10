@@ -34,7 +34,6 @@ public class FlyoutDemoPage : DSoftFlyoutPage
         FlyoutPresentation = FlyoutPresentation.Overlay;
         DimDetail = true;
         ScrimColor = DimColor;
-        FlyoutWidthRatio = 0.7; // phone-sized page: 70%; tablet or a wide dual-screen page: a fixed 320
 
         Flyout = BuildFlyout();
         Detail = new NavigationPage(BuildDetail()) { BarBackgroundColor = Colors.White, BarTextColor = Colors.Black };
