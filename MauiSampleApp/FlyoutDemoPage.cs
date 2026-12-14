@@ -24,6 +24,15 @@ public class FlyoutDemoPage : DSoftFlyoutPage
     // The default scrim is a translucent white wash, like the standard FlyoutPage. A dark one is easier to see over a white page.
     private static readonly Color DimColor = Colors.Black.WithAlpha(0.35f);
 
+    private static readonly (string Name, Color? Color)[] ScrimChoices =
+    {
+        ("Dark (default for this demo)", DimColor),
+        ("Blue tint", Colors.Blue.WithAlpha(0.35f)),
+        ("Red tint", Colors.Red.WithAlpha(0.35f)),
+        ("Heavy black", Colors.Black.WithAlpha(0.7f)),
+        ("Standard (platform default)", null),
+    };
+
     private readonly Label _heading = new() { FontSize = 34, FontAttributes = FontAttributes.Bold };
     private readonly Label _blurb = new() { FontSize = 17, TextColor = Colors.Gray };
     private readonly Label _status = new() { FontSize = 14, TextColor = Colors.Gray };
@@ -105,8 +114,10 @@ public class FlyoutDemoPage : DSoftFlyoutPage
             UpdateStatus();
         };
 
+        var scrim = new Picker { Title = "Dim color", ItemsSource = ScrimChoices.Select(c => c.Name).ToList(), SelectedIndex = 0 };
         var dim = new Switch { IsToggled = DimDetail, VerticalOptions = LayoutOptions.Center };
-        dim.Toggled += (_, e) => { DimDetail = e.Value; ScrimColor = e.Value ? DimColor : null; UpdateStatus(); };
+        dim.Toggled += (_, e) => { DimDetail = e.Value; scrim.IsEnabled = e.Value; ScrimColor = e.Value ? ScrimChoices[scrim.SelectedIndex].Color : null; UpdateStatus(); };
+        scrim.SelectedIndexChanged += (_, _) => { if (DimDetail) ScrimColor = ScrimChoices[scrim.SelectedIndex].Color; };
 
         var hinge = new Switch { IsToggled = FollowHinge, VerticalOptions = LayoutOptions.Center };
         hinge.Toggled += (_, e) => { FollowHinge = e.Value; UpdateStatus(); };
@@ -135,6 +146,7 @@ public class FlyoutDemoPage : DSoftFlyoutPage
                         side,
                         presentation,
                         SwitchRow(dim, "Dim the content while the menu is open"),
+                        scrim,
                         SwitchRow(dock, $"Dock the menu when the page is {DockWidth:0}+ wide (dual screen spanned)"),
                         SwitchRow(hinge, "Half page when a foldable is partly open (off: always 320 when spanned)"),
                         _status,
