@@ -323,6 +323,52 @@ There are no plans to release a NuGet version for the time being, as PanPinchCon
 - Inertial panning
 - Slightly more than 10x temporarily scaling
 
+# DSoftFlyoutPage
+
+A `FlyoutPage` that works better on tablets and foldables. With no properties set it behaves exactly like the standard MAUI `FlyoutPage`. It is opt in, and a standard `FlyoutPage` is never affected.
+
+| Platform | Support |
+|---|---|
+| iOS, Mac Catalyst | .NET 10 and .NET 11 |
+| Android | .NET 11 only (.NET 10 uses the standard handler) |
+| Windows, Tizen | standard handler, the extra properties have no effect |
+
+## Setup
+
+```csharp
+builder.UseMauiApp<App>().UseDSoftFlyoutPage();
+```
+
+```xaml
+<mauic:DSoftFlyoutPage FlyoutSide="Right" FlyoutPresentation="Push" DimDetail="True" SplitThreshold="700">
+    <mauic:DSoftFlyoutPage.Flyout>...</mauic:DSoftFlyoutPage.Flyout>
+    <mauic:DSoftFlyoutPage.Detail>...</mauic:DSoftFlyoutPage.Detail>
+</mauic:DSoftFlyoutPage>
+```
+
+## Properties
+
+| Property | Default | Description |
+|---|---|---|
+| `FlyoutSide` | `Auto` | Edge the menu comes from. `Auto` follows the flow direction. |
+| `FlyoutPresentation` | `Auto` | `Overlay` slides the menu over the content, `Push` moves the content with it. `Auto` is the platform default. |
+| `FlyoutWidth` | `-1` | Fixed menu width in dp. Capped to the page. `-1` uses the standard width. |
+| `FlyoutWidthRatio` | `-1` | Menu width as a fraction of the page on narrow pages. |
+| `SplitThreshold` | `0` | Page width in dp at or above which the menu docks beside the content. `0` uses the standard rule. |
+| `DimDetail` | `false` | Dim the content while the menu is open. |
+| `ScrimColor` | default | Color of the dim. |
+| `FollowHinge` | `true` | On a foldable, use half the page while partly open. Off keeps a fixed 320 whenever the page spans both screens. |
+| `Hinge` | read only | `Unknown`, `Closed`, `PartiallyOpen` or `FullyOpen`. |
+
+## Foldables
+
+On a foldable that reports its fold (iOS 27.1 and later and Android, both on .NET 11), the menu is sized by posture when the page spans both screens: half the page while partly open and a fixed 320 when flat. Folded, it uses the standard phone width. An explicit `FlyoutWidth` always wins. Android reads the posture from Jetpack WindowManager.
+
+## Notes
+
+- On Android with the menu on the right, the standard menu button is hidden and a toolbar button is added to the detail's current page instead.
+- The standard Android FlyoutPage docks on tablet sized screens in landscape. Set `FlyoutLayoutBehavior="Popover"` to keep a drawer.
+
 # Segmented Control
 
 ![Segmented Control](https://raw.githubusercontent.com/newky2k/DSoft.Maui.Controls/refs/heads/main/images/SegmentedControl.png)

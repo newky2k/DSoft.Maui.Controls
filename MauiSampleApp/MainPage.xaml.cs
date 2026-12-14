@@ -32,6 +32,11 @@
             ThemeToolbarItem.Text = ThemeService.Label;
         }
 
+        private async void OnFlyoutPageClicked(object sender, EventArgs e)
+        {
+            await Navigation.PushModalAsync(new FlyoutDemoPage());
+        }
+
         private async void OnChartsButtonClicked(object sender, EventArgs e)
         {
             var dlg = new ChartsPage();

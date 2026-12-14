@@ -27,6 +27,11 @@
 		<PackageReference Include="Microsoft.Maui.Graphics" Version="11.0.10" />
 	</ItemGroup>
 
+	<!-- Android hinge/fold posture for DSoftFlyoutPage (the Android handler needs the public MauiDrawerLayout, so it is .NET 11 only). -->
+	<ItemGroup Condition=" $(TargetFramework.StartsWith('net11.0-android')) ">
+		<PackageReference Include="Xamarin.AndroidX.Window.WindowJava" Version="1.5.1.3" />
+	</ItemGroup>
+
 	<!-- Microsoft.Maui.Controls.Compatibility has no stable 11.x release and nothing here uses it. -->
 	<ItemGroup Condition=" !$(TargetFramework.StartsWith('net11.0')) ">
 		<PackageReference Include="Microsoft.Maui.Controls" Version="10.0.130" />
