@@ -40,6 +40,8 @@ Features:
     - Drum-roll / wheel-style picker — scroll vertically to select a value; surrounding items fade and scale to create the iOS spinner feel
 - `DatePickerView`
     - iOS-style calendar date/time picker with month navigation, a scrollable `SpinnerPickerView`-based month/year picker, an optional "Today" button, today highlight, min/max date enforcement, optional range selection, and a `SpinnerPickerView`-based time picker
+- `DSoftFlyoutPage`
+    - `FlyoutPage` with custom handlers for tablets and foldables: menu on the left or right, Push or Overlay presentation, custom menu width, dimmed detail, docked menu above a width threshold, and hinge-aware sizing on foldables (iOS, Mac Catalyst, Android on .NET 11). Opt in with `UseDSoftFlyoutPage()`. See [DSoftFlyoutPage](#dsoftflyoutpage)
 
 This packages also contains `PanPinchContainer` based on `PanPinchContainer` by [CodingOctocat](https://github.com/CodingOctocat/MauiPanPinchContainer)
 
@@ -326,6 +328,8 @@ There are no plans to release a NuGet version for the time being, as PanPinchCon
 # DSoftFlyoutPage
 
 A `FlyoutPage` that works better on tablets and foldables. With no properties set it behaves exactly like the standard MAUI `FlyoutPage`. It is opt in, and a standard `FlyoutPage` is never affected.
+
+It is based on the `FlyoutPage` implementation in .NET MAUI itself. `DSoftFlyoutPage` derives from MAUI's `FlyoutPage`. The iOS and Mac Catalyst handler is ported from the .NET 11 `FlyoutViewHandler`, and the Android handler extends MAUI's `FlyoutViewHandler` and `MauiDrawerLayout`. MAUI is MIT licensed (dotnet/maui).
 
 | Platform | Support |
 |---|---|
