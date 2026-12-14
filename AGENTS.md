@@ -146,7 +146,7 @@ GitHub Actions (`.github/workflows/`):
 | `ci.yml` | Pull requests to `main` or `development`, or manual | Builds Release. Publishes nothing. |
 | `release.yml` | Push to `main` (Markdown/workflow-only changes skipped), or manual | Builds Release, uploads the packages as the `drop` artifact, pushes them to nuget.org with Trusted Publishing (OIDC, `NUGET_USER` secret, `nuget` environment), then tags the commit `v<version>` and creates a GitHub release with the packages attached |
 
-Version format used by the release workflow: `2.0.{yyMM}.{run number}` plus `RELEASE_SUFFIX` (empty for a stable version; set it to `-prerelease` in the workflow to publish a prerelease, which also marks the GitHub release as a prerelease).
+Version format used by the release workflow: `2.1.{yyMM}.{run number}` plus `RELEASE_SUFFIX` (empty for a stable version; set it to `-prerelease` in the workflow to publish a prerelease, which also marks the GitHub release as a prerelease).
 
 Both workflows use `windows-latest`, the .NET 10.x and 11.x SDKs and `dotnet workload restore` for the MAUI workloads.
 
