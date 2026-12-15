@@ -329,7 +329,7 @@ There are no plans to release a NuGet version for the time being, as PanPinchCon
 
 A `FlyoutPage` that works better on tablets and foldables. With no properties set it behaves exactly like the standard MAUI `FlyoutPage`. It is opt in, and a standard `FlyoutPage` is never affected.
 
-It is based on the `FlyoutPage` implementation in .NET MAUI itself. `DSoftFlyoutPage` derives from MAUI's `FlyoutPage`. The iOS and Mac Catalyst handler is ported from the .NET 11 `FlyoutViewHandler`, and the Android handler extends MAUI's `FlyoutViewHandler` and `MauiDrawerLayout`. MAUI is MIT licensed (dotnet/maui).
+It is based on the `FlyoutPage` implementation in .NET MAUI itself. `DSoftFlyoutPage` derives from MAUI's `FlyoutPage`. The iOS and Mac Catalyst handler is ported from the .NET 11 `FlyoutViewHandler`, and the Android handler extends MAUI's `FlyoutViewHandler` and `MauiDrawerLayout`. MAUI is MIT licensed (dotnet/maui). See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for the licence text.
 
 | Platform | Support |
 |---|---|
