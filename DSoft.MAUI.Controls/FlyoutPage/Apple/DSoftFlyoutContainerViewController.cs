@@ -1,3 +1,6 @@
+// Portions of this file are based on the .NET MAUI FlyoutViewHandler (https://github.com/dotnet/maui).
+// Copyright (c) .NET Foundation and Contributors. Licensed under the MIT License.
+// See THIRD-PARTY-NOTICES.md in the repository root for the full licence text.
 #if IOS || MACCATALYST
 using System;
 using CoreGraphics;
