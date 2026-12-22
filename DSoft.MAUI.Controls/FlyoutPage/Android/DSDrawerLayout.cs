@@ -10,12 +10,12 @@ namespace DSoft.Maui.Controls
     /// The standard MAUI drawer layout with a flyout that can sit on the right, and a "push" presentation where the content
     /// slides along with the flyout instead of staying put underneath it.
     /// </summary>
-    internal class DSoftDrawerLayout : MauiDrawerLayout
+    internal class DSDrawerLayout : MauiDrawerLayout
     {
         private bool _flyoutOnRight;
         private bool _push;
 
-        public DSoftDrawerLayout(Context context) : base(context)
+        public DSDrawerLayout(Context context) : base(context)
         {
             OnSlide += HandleSlide;
         }

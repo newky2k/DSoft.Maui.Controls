@@ -26,21 +26,26 @@ namespace Microsoft.Maui.Hosting
         }
 
         /// <summary>
-        /// Opt in to the <see cref="DSoftFlyoutPage"/> handler on iOS and Mac Catalyst, and on Android when built for .NET 11 (Android on .NET 10 and Windows keep the standard handler). This is separate from
+        /// Opt in to the <see cref="DSFlyoutPage"/> handler on iOS and Mac Catalyst, and on Android when built for .NET 11 (Android on .NET 10 and Windows keep the standard handler). This is separate from
         /// <see cref="UseDSoftControls"/> so apps only get the custom flyout when they ask for it, and then only for pages
-        /// that use <see cref="DSoftFlyoutPage"/>. A standard <c>FlyoutPage</c> is never affected. Without this call a
-        /// <see cref="DSoftFlyoutPage"/> behaves like a standard <c>FlyoutPage</c>, and the extra properties have no effect.
+        /// that use <see cref="DSFlyoutPage"/>. A standard <c>FlyoutPage</c> is never affected. Without this call a
+        /// <see cref="DSFlyoutPage"/> behaves like a standard <c>FlyoutPage</c>, and the extra properties have no effect.
         /// </summary>
-        public static MauiAppBuilder UseDSoftFlyoutPage(this MauiAppBuilder builder)
+        public static MauiAppBuilder UseDSFlyoutPage(this MauiAppBuilder builder)
         {
 #if IOS || MACCATALYST || (ANDROID && NET11_0_OR_GREATER)
             builder.ConfigureMauiHandlers(handlers =>
             {
-                handlers.AddHandler<DSoftFlyoutPage, DSoftFlyoutPageHandler>();
+                handlers.AddHandler<DSFlyoutPage, DSFlyoutPageHandler>();
             });
 #endif
 
             return builder;
         }
+
+        /// <summary>The original name of <see cref="UseDSFlyoutPage"/>, kept so existing apps still compile and run.</summary>
+        [Obsolete("UseDSoftFlyoutPage has been renamed. Use UseDSFlyoutPage instead. This method will be removed in a future version.")]
+        [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+        public static MauiAppBuilder UseDSoftFlyoutPage(this MauiAppBuilder builder) => builder.UseDSFlyoutPage();
     }
 }

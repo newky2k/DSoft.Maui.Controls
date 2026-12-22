@@ -9,10 +9,10 @@ using Microsoft.Maui.Platform;
 namespace DSoft.Maui.Controls.Platforms;
 
 /// <summary>
-/// Callback interface for <see cref="DSoftFlyoutContainerManager"/> to communicate
+/// Callback interface for <see cref="DSFlyoutContainerManager"/> to communicate
 /// state changes back to the handler layer without referencing Controls types.
 /// </summary>
-internal interface IDSoftFlyoutContainerDelegate
+internal interface IDSFlyoutContainerDelegate
 {
     /// <summary>
     /// Called when a user gesture (pan or tap-to-close) changes the presented state.

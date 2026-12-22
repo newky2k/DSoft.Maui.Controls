@@ -4,7 +4,7 @@ DSoft.Maui.Controls includes code that is based on third-party software. The ori
 
 ## .NET MAUI (dotnet/maui)
 
-Used by: `DSoftFlyoutPage`.
+Used by: `DSFlyoutPage`.
 
 - The iOS and Mac Catalyst handler and container (`DSoft.MAUI.Controls/FlyoutPage/Apple/`) are ported and adapted from the .NET 11 `FlyoutViewHandler` and its flyout container classes.
 - The Android handler (`DSoft.MAUI.Controls/FlyoutPage/Android/`) derives from MAUI's `FlyoutViewHandler` and `MauiDrawerLayout`.

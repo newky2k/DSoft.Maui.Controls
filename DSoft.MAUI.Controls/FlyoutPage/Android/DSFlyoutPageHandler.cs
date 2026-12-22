@@ -10,41 +10,41 @@ using AView = Android.Views.View;
 namespace DSoft.Maui.Controls
 {
     /// <summary>
-    /// Android handler for <see cref="DSoftFlyoutPage"/>. It is the standard MAUI flyout handler with a drawer layout that supports a
+    /// Android handler for <see cref="DSFlyoutPage"/>. It is the standard MAUI flyout handler with a drawer layout that supports a
     /// right-hand flyout and the push presentation, plus the DSoft width, docking and hinge options. With none of those set it
     /// behaves like the standard FlyoutPage.
     /// </summary>
-    public class DSoftFlyoutPageHandler : FlyoutViewHandler
+    public class DSFlyoutPageHandler : FlyoutViewHandler
     {
         private const double PhoneWidthLimit = 600;
         private const double DefaultWideWidth = 320;
         private const uint DefaultScrim = 0x99000000;
 
-        private static readonly IPropertyMapper<DSoftFlyoutPage, DSoftFlyoutPageHandler> DSoftMapper =
-            new PropertyMapper<DSoftFlyoutPage, DSoftFlyoutPageHandler>(FlyoutViewHandler.Mapper)
+        private static readonly IPropertyMapper<DSFlyoutPage, DSFlyoutPageHandler> DSoftMapper =
+            new PropertyMapper<DSFlyoutPage, DSFlyoutPageHandler>(FlyoutViewHandler.Mapper)
             {
                 [nameof(IFlyoutView.Flyout)] = (h, p) => { MapFlyout(h, p); h.ApplyLayout(); },
                 [nameof(IFlyoutView.FlyoutBehavior)] = (h, p) => { h.PrepareForDocking(); MapFlyoutBehavior(h, p); h.ApplyLayout(); },
                 [nameof(IFlyoutView.IsGestureEnabled)] = (h, p) => { MapIsGestureEnabled(h, p); h.ApplyLayout(); },
                 [nameof(Microsoft.Maui.Controls.FlyoutPage.FlyoutLayoutBehavior)] = (h, p) => { h.PrepareForDocking(); MapFlyoutBehavior(h, p); h.ApplyLayout(); },
                 [nameof(IFlyoutView.FlyoutWidth)] = (h, p) => h.ApplyLayout(),
-                [nameof(DSoftFlyoutPage.FlyoutWidthRatio)] = (h, p) => h.ApplyLayout(),
-                [nameof(DSoftFlyoutPage.FlyoutSide)] = (h, p) => h.ApplyLayout(),
-                [nameof(DSoftFlyoutPage.FlyoutPresentation)] = (h, p) => h.ApplyLayout(),
-                [nameof(DSoftFlyoutPage.DimDetail)] = (h, p) => h.ApplyLayout(),
-                [nameof(DSoftFlyoutPage.ScrimColor)] = (h, p) => h.ApplyLayout(),
-                [nameof(DSoftFlyoutPage.FollowHinge)] = (h, p) => h.ApplyLayout(),
-                [nameof(DSoftFlyoutPage.SplitThreshold)] = (h, p) => { h.PrepareForDocking(); MapFlyoutBehavior(h, p); h.ApplyLayout(); },
+                [nameof(DSFlyoutPage.FlyoutWidthRatio)] = (h, p) => h.ApplyLayout(),
+                [nameof(DSFlyoutPage.FlyoutSide)] = (h, p) => h.ApplyLayout(),
+                [nameof(DSFlyoutPage.FlyoutPresentation)] = (h, p) => h.ApplyLayout(),
+                [nameof(DSFlyoutPage.DimDetail)] = (h, p) => h.ApplyLayout(),
+                [nameof(DSFlyoutPage.ScrimColor)] = (h, p) => h.ApplyLayout(),
+                [nameof(DSFlyoutPage.FollowHinge)] = (h, p) => h.ApplyLayout(),
+                [nameof(DSFlyoutPage.SplitThreshold)] = (h, p) => { h.PrepareForDocking(); MapFlyoutBehavior(h, p); h.ApplyLayout(); },
             };
 
         private HingeTracker _hinge;
         private HingeState _hingeState;
 
-        public DSoftFlyoutPageHandler() : base(DSoftMapper)
+        public DSFlyoutPageHandler() : base(DSoftMapper)
         {
         }
 
-        private DSoftDrawerLayout Drawer => PlatformView as DSoftDrawerLayout;
+        private DSDrawerLayout Drawer => PlatformView as DSDrawerLayout;
 
         private double Density => Context?.Resources?.DisplayMetrics?.Density ?? 1;
 
@@ -55,7 +55,7 @@ namespace DSoft.Maui.Controls
             var content = stock.ContentView;
             content?.RemoveFromParent();
 
-            var drawer = new DSoftDrawerLayout(Context);
+            var drawer = new DSDrawerLayout(Context);
             if (content is not null)
             {
                 drawer.SetContentView(content);
@@ -78,7 +78,7 @@ namespace DSoft.Maui.Controls
             _hinge?.Stop();
             _hinge = null;
 
-            if (VirtualView is DSoftFlyoutPage page)
+            if (VirtualView is DSFlyoutPage page)
             {
                 page.HandlerOwnsMenuButton = false;
             }
@@ -89,7 +89,7 @@ namespace DSoft.Maui.Controls
         private void OnHingeChanged(HingeState state)
         {
             _hingeState = state;
-            if (VirtualView is DSoftFlyoutPage page)
+            if (VirtualView is DSFlyoutPage page)
             {
                 page.Hinge = state;
             }
@@ -99,7 +99,7 @@ namespace DSoft.Maui.Controls
 
         private void OnLayoutChange(object sender, AView.LayoutChangeEventArgs e)
         {
-            if (VirtualView is not DSoftFlyoutPage page || PlatformView is null || PlatformView.Width <= 0)
+            if (VirtualView is not DSFlyoutPage page || PlatformView is null || PlatformView.Width <= 0)
             {
                 return;
             }
@@ -116,7 +116,7 @@ namespace DSoft.Maui.Controls
         /// </summary>
         private void PrepareForDocking()
         {
-            if (VirtualView is DSoftFlyoutPage page && Drawer is { } drawer && drawer.CurrentBehavior != FlyoutBehavior.Locked && page.IsSplitActive)
+            if (VirtualView is DSFlyoutPage page && Drawer is { } drawer && drawer.CurrentBehavior != FlyoutBehavior.Locked && page.IsSplitActive)
             {
                 drawer.SetDrawerLockMode(AndroidX.DrawerLayout.Widget.DrawerLayout.LockModeLockedClosed);
                 drawer.CloseFlyout(false);
@@ -126,7 +126,7 @@ namespace DSoft.Maui.Controls
         /// <summary>Applies the side, presentation, dim, width and docking options to the drawer.</summary>
         private void ApplyLayout()
         {
-            if (VirtualView is not DSoftFlyoutPage page || Drawer is not { } drawer)
+            if (VirtualView is not DSFlyoutPage page || Drawer is not { } drawer)
             {
                 return;
             }
@@ -155,7 +155,7 @@ namespace DSoft.Maui.Controls
             drawer.FlyoutWidth = FlyoutWidthPixels(page, drawer, split);
 
             // Dim: the standard handler dims with the drawer scrim. Only an explicit DimDetail or ScrimColor changes that.
-            bool dim = !page.IsSet(DSoftFlyoutPage.DimDetailProperty) || page.DimDetail;
+            bool dim = !page.IsSet(DSFlyoutPage.DimDetailProperty) || page.DimDetail;
             uint scrim = page.ScrimColor is { } colour ? (uint)colour.ToPlatform().ToArgb() : DefaultScrim;
             drawer.SetScrimColor(dim ? unchecked((int)scrim) : Android.Graphics.Color.Transparent.ToArgb());
 
@@ -172,7 +172,7 @@ namespace DSoft.Maui.Controls
             drawer.ApplySide();
         }
 
-        private double FlyoutWidthPixels(DSoftFlyoutPage page, DSoftDrawerLayout drawer, bool split)
+        private double FlyoutWidthPixels(DSFlyoutPage page, DSDrawerLayout drawer, bool split)
         {
             double density = Density;
             double pageWidth = drawer.Width / density;
@@ -217,7 +217,7 @@ namespace DSoft.Maui.Controls
 
         private ToolbarItem _menuItem;
 
-        private void UpdateMenuButton(DSoftFlyoutPage page, bool wanted)
+        private void UpdateMenuButton(DSFlyoutPage page, bool wanted)
         {
             var target = (page.Detail as NavigationPage)?.CurrentPage ?? page.Detail as Page;
             if (_menuItem is not null && (!wanted || !target?.ToolbarItems.Contains(_menuItem) == true))

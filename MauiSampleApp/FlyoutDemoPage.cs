@@ -4,11 +4,11 @@ using DSoft.Maui.Controls.Core.Enums;
 namespace MauiSampleApp;
 
 /// <summary>
-/// Demo of <see cref="DSoftFlyoutPage"/>: which side the menu opens from, whether it slides over the content or pushes it,
+/// Demo of <see cref="DSFlyoutPage"/>: which side the menu opens from, whether it slides over the content or pushes it,
 /// and whether the content is dimmed. Docking when the page is wide (for example a dual-screen phone spanned across both screens)
 /// is off by default so the other options are easy to see.
 /// </summary>
-public class FlyoutDemoPage : DSoftFlyoutPage
+public class FlyoutDemoPage : DSFlyoutPage
 {
     // Wider than one dual-screen display, narrower than both together.
     private const double DockWidth = 700;

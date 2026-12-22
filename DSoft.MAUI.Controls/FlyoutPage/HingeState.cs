@@ -1,6 +1,6 @@
 namespace DSoft.Maui.Controls;
 
-/// <summary>The state of the hinge on a foldable or dual-screen device, as reported to a <see cref="DSoftFlyoutPage"/>.</summary>
+/// <summary>The state of the hinge on a foldable or dual-screen device, as reported to a <see cref="DSFlyoutPage"/>.</summary>
 public enum HingeState
 {
     /// <summary>No hinge information: not a foldable, an older OS, or a platform that does not report it.</summary>

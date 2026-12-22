@@ -14,53 +14,53 @@ using UIKit;
 namespace DSoft.Maui.Controls.Platforms;
 
 /// <summary>
-/// iOS and Mac Catalyst handler for <see cref="DSoftFlyoutPage"/>. Based on the .NET 11 FlyoutViewHandler (MIT, dotnet/maui)
+/// iOS and Mac Catalyst handler for <see cref="DSFlyoutPage"/>. Based on the .NET 11 FlyoutViewHandler (MIT, dotnet/maui)
 /// so the layout and animation are the same on .NET 10 and .NET 11, with flyout side, width and presentation options added.
 /// </summary>
-public class DSoftFlyoutPageHandler : ViewHandler<DSoftFlyoutPage, UIView>, IDSoftFlyoutContainerDelegate
+public class DSFlyoutPageHandler : ViewHandler<DSFlyoutPage, UIView>, IDSFlyoutContainerDelegate
 {
     #region Mappers
 
     // Flyout and Detail must be mapped before anything that depends on them.
-    private static readonly IPropertyMapper<DSoftFlyoutPage, DSoftFlyoutPageHandler> LayoutMapper = new PropertyMapper<DSoftFlyoutPage, DSoftFlyoutPageHandler>()
+    private static readonly IPropertyMapper<DSFlyoutPage, DSFlyoutPageHandler> LayoutMapper = new PropertyMapper<DSFlyoutPage, DSFlyoutPageHandler>()
     {
         [nameof(FlyoutPage.Flyout)] = MapFlyout,
         [nameof(FlyoutPage.Detail)] = MapDetail,
     };
 
-    public static IPropertyMapper<DSoftFlyoutPage, DSoftFlyoutPageHandler> Mapper = new PropertyMapper<DSoftFlyoutPage, DSoftFlyoutPageHandler>(ViewHandler.ViewMapper, LayoutMapper)
+    public static IPropertyMapper<DSFlyoutPage, DSFlyoutPageHandler> Mapper = new PropertyMapper<DSFlyoutPage, DSFlyoutPageHandler>(ViewHandler.ViewMapper, LayoutMapper)
     {
         [nameof(FlyoutPage.IsPresented)] = MapIsPresented,
         [nameof(FlyoutPage.FlyoutLayoutBehavior)] = MapFlyoutBehavior,
         // The standard page raises this one on rotation (and when it is first measured), which is when a split can start or stop.
         [nameof(IFlyoutView.FlyoutBehavior)] = MapFlyoutBehavior,
         [nameof(FlyoutPage.IsGestureEnabled)] = MapIsGestureEnabled,
-        [nameof(DSoftFlyoutPage.FlyoutWidth)] = MapFlyoutWidth,
-        [nameof(DSoftFlyoutPage.FlyoutWidthRatio)] = MapFlyoutWidth,
-        [nameof(DSoftFlyoutPage.FlyoutSide)] = MapFlyoutSide,
-        [nameof(DSoftFlyoutPage.FlyoutPresentation)] = MapFlyoutPresentation,
-        [nameof(DSoftFlyoutPage.ScrimColor)] = MapScrimColor,
-        [nameof(DSoftFlyoutPage.DimDetail)] = MapDimDetail,
-        [nameof(DSoftFlyoutPage.FollowHinge)] = MapFollowHinge,
+        [nameof(DSFlyoutPage.FlyoutWidth)] = MapFlyoutWidth,
+        [nameof(DSFlyoutPage.FlyoutWidthRatio)] = MapFlyoutWidth,
+        [nameof(DSFlyoutPage.FlyoutSide)] = MapFlyoutSide,
+        [nameof(DSFlyoutPage.FlyoutPresentation)] = MapFlyoutPresentation,
+        [nameof(DSFlyoutPage.ScrimColor)] = MapScrimColor,
+        [nameof(DSFlyoutPage.DimDetail)] = MapDimDetail,
+        [nameof(DSFlyoutPage.FollowHinge)] = MapFollowHinge,
         [Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.FlyoutPage.ApplyShadowProperty.PropertyName] = MapDimDetail,
         [nameof(IView.FlowDirection)] = MapFlowDirection,
     };
 
-    public static CommandMapper<DSoftFlyoutPage, DSoftFlyoutPageHandler> CommandMapper = new(ViewCommandMapper);
+    public static CommandMapper<DSFlyoutPage, DSFlyoutPageHandler> CommandMapper = new(ViewCommandMapper);
 
     #endregion
 
     #region Fields
 
-    private DSoftFlyoutContainerManager _manager;
-    private DSoftFlyoutContainerViewController _containerVC;
+    private DSFlyoutContainerManager _manager;
+    private DSFlyoutContainerViewController _containerVC;
     private WeakReference<Page> _subscribedFlyout;
     private PropertyChangedEventHandler _flyoutChangedHandler;
     private UIBarButtonItem _rightMenuButton;
 
     #endregion
 
-    public DSoftFlyoutPageHandler() : base(Mapper, CommandMapper)
+    public DSFlyoutPageHandler() : base(Mapper, CommandMapper)
     {
     }
 
@@ -71,8 +71,8 @@ public class DSoftFlyoutPageHandler : ViewHandler<DSoftFlyoutPage, UIView>, IDSo
         // Set before any mapping so the standard left-hand menu button is never created.
         VirtualView.HandlerOwnsMenuButton = true;
 
-        _manager = new DSoftFlyoutContainerManager(this);
-        _containerVC = new DSoftFlyoutContainerViewController(_manager);
+        _manager = new DSFlyoutContainerManager(this);
+        _containerVC = new DSFlyoutContainerViewController(_manager);
 
         // Force the view to load so the container views exist before the first mapping runs.
         _containerVC.LoadViewIfNeeded();
@@ -171,7 +171,7 @@ public class DSoftFlyoutPageHandler : ViewHandler<DSoftFlyoutPage, UIView>, IDSo
 
     #region Property mapping
 
-    private static void MapFlyout(DSoftFlyoutPageHandler handler, DSoftFlyoutPage page)
+    private static void MapFlyout(DSFlyoutPageHandler handler, DSFlyoutPage page)
     {
         if (handler._manager is null)
         {
@@ -181,7 +181,7 @@ public class DSoftFlyoutPageHandler : ViewHandler<DSoftFlyoutPage, UIView>, IDSo
         handler._manager.SetFlyoutViewController(page.Flyout?.ToUIViewController(handler.MauiContext));
     }
 
-    private static void MapDetail(DSoftFlyoutPageHandler handler, DSoftFlyoutPage page)
+    private static void MapDetail(DSFlyoutPageHandler handler, DSFlyoutPage page)
     {
         if (handler._manager is null)
         {
@@ -191,37 +191,37 @@ public class DSoftFlyoutPageHandler : ViewHandler<DSoftFlyoutPage, UIView>, IDSo
         handler._manager.SetDetailViewController(page.Detail?.ToUIViewController(handler.MauiContext));
     }
 
-    private static void MapIsPresented(DSoftFlyoutPageHandler handler, DSoftFlyoutPage page)
+    private static void MapIsPresented(DSFlyoutPageHandler handler, DSFlyoutPage page)
         => handler._manager?.UpdateIsPresented(page.IsPresented, animated: true);
 
-    private static void MapFlyoutBehavior(DSoftFlyoutPageHandler handler, DSoftFlyoutPage page)
+    private static void MapFlyoutBehavior(DSFlyoutPageHandler handler, DSFlyoutPage page)
     {
         // Not IFlyoutView.FlyoutBehavior: that never reports a split on a phone idiom device.
         handler._manager?.UpdateFlyoutBehavior(page.IsSplitActive ? FlyoutBehavior.Locked : FlyoutBehavior.Flyout);
     }
 
-    private static void MapIsGestureEnabled(DSoftFlyoutPageHandler handler, DSoftFlyoutPage page)
+    private static void MapIsGestureEnabled(DSFlyoutPageHandler handler, DSFlyoutPage page)
         => handler._manager?.UpdateIsGestureEnabled(page.IsGestureEnabled);
 
-    private static void MapFlyoutWidth(DSoftFlyoutPageHandler handler, DSoftFlyoutPage page)
+    private static void MapFlyoutWidth(DSFlyoutPageHandler handler, DSFlyoutPage page)
         => handler._manager?.UpdateFlyoutWidth(page.FlyoutWidth, page.FlyoutWidthRatio);
 
-    private static void MapFlyoutSide(DSoftFlyoutPageHandler handler, DSoftFlyoutPage page)
+    private static void MapFlyoutSide(DSFlyoutPageHandler handler, DSFlyoutPage page)
         => handler._manager?.UpdateFlyoutSide(page.FlyoutSide);
 
-    private static void MapFlyoutPresentation(DSoftFlyoutPageHandler handler, DSoftFlyoutPage page)
+    private static void MapFlyoutPresentation(DSFlyoutPageHandler handler, DSFlyoutPage page)
         => handler._manager?.UpdateFlyoutPresentation(page.FlyoutPresentation);
 
-    private static void MapFollowHinge(DSoftFlyoutPageHandler handler, DSoftFlyoutPage page)
+    private static void MapFollowHinge(DSFlyoutPageHandler handler, DSFlyoutPage page)
         => handler._manager?.UpdateFollowHinge(page.FollowHinge);
 
-    private static void MapDimDetail(DSoftFlyoutPageHandler handler, DSoftFlyoutPage page)
+    private static void MapDimDetail(DSFlyoutPageHandler handler, DSFlyoutPage page)
         => handler._manager?.UpdateApplyShadow(page.DimDetail || Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific.FlyoutPage.GetApplyShadow(page));
 
-    private static void MapScrimColor(DSoftFlyoutPageHandler handler, DSoftFlyoutPage page)
+    private static void MapScrimColor(DSFlyoutPageHandler handler, DSFlyoutPage page)
         => handler._manager?.SetScrimColor(page.ScrimColor?.ToPlatform());
 
-    private static void MapFlowDirection(DSoftFlyoutPageHandler handler, DSoftFlyoutPage page)
+    private static void MapFlowDirection(DSFlyoutPageHandler handler, DSFlyoutPage page)
     {
         if (handler._manager is null)
         {
@@ -234,9 +234,9 @@ public class DSoftFlyoutPageHandler : ViewHandler<DSoftFlyoutPage, UIView>, IDSo
 
     #endregion
 
-    #region IDSoftFlyoutContainerDelegate
+    #region IDSFlyoutContainerDelegate
 
-    void IDSoftFlyoutContainerDelegate.OnPresentedChangedByGesture(bool isPresented)
+    void IDSFlyoutContainerDelegate.OnPresentedChangedByGesture(bool isPresented)
     {
         var page = VirtualView;
         if (page is null)
@@ -254,7 +254,7 @@ public class DSoftFlyoutPageHandler : ViewHandler<DSoftFlyoutPage, UIView>, IDSo
         page.IsPresented = isPresented;
     }
 
-    void IDSoftFlyoutContainerDelegate.OnLayoutBoundsChanged(Rect flyoutBounds, Rect detailBounds)
+    void IDSFlyoutContainerDelegate.OnLayoutBoundsChanged(Rect flyoutBounds, Rect detailBounds)
     {
         // detailBounds carries the full container size.
         VirtualView?.ReportContainerWidth(detailBounds.Width);
@@ -266,25 +266,25 @@ public class DSoftFlyoutPageHandler : ViewHandler<DSoftFlyoutPage, UIView>, IDSo
         }
     }
 
-    void IDSoftFlyoutContainerDelegate.OnLeftBarButtonNeedsUpdate() => UpdateBarButton();
+    void IDSFlyoutContainerDelegate.OnLeftBarButtonNeedsUpdate() => UpdateBarButton();
 
-    void IDSoftFlyoutContainerDelegate.OnViewDidAppear()
+    void IDSFlyoutContainerDelegate.OnViewDidAppear()
     {
     }
 
-    void IDSoftFlyoutContainerDelegate.OnViewWillDisappear()
+    void IDSFlyoutContainerDelegate.OnViewWillDisappear()
     {
     }
 
-    bool IDSoftFlyoutContainerDelegate.GetCurrentIsPresented() => VirtualView?.IsPresented ?? false;
+    bool IDSFlyoutContainerDelegate.GetCurrentIsPresented() => VirtualView?.IsPresented ?? false;
 
-    bool IDSoftFlyoutContainerDelegate.GetIgnoreSafeArea() => VirtualView is ISafeAreaView sav && sav.IgnoreSafeArea;
+    bool IDSFlyoutContainerDelegate.GetIgnoreSafeArea() => VirtualView is ISafeAreaView sav && sav.IgnoreSafeArea;
 
-    bool IDSoftFlyoutContainerDelegate.GetFlyoutOverlapsDetail() => false;
+    bool IDSFlyoutContainerDelegate.GetFlyoutOverlapsDetail() => false;
 
-    bool IDSoftFlyoutContainerDelegate.GetSkipShadowInSplitMode() => false;
+    bool IDSFlyoutContainerDelegate.GetSkipShadowInSplitMode() => false;
 
-    bool IDSoftFlyoutContainerDelegate.GetPreservePresentedStateOnTransition() => false;
+    bool IDSFlyoutContainerDelegate.GetPreservePresentedStateOnTransition() => false;
 
     #endregion
 
@@ -328,7 +328,7 @@ public class DSoftFlyoutPageHandler : ViewHandler<DSoftFlyoutPage, UIView>, IDSo
             return;
         }
 
-        var weakPage = new WeakReference<DSoftFlyoutPage>(page);
+        var weakPage = new WeakReference<DSFlyoutPage>(page);
         var mauiContext = MauiContext;
 
         void OnTapped(object sender, EventArgs e)
@@ -401,7 +401,7 @@ public class DSoftFlyoutPageHandler : ViewHandler<DSoftFlyoutPage, UIView>, IDSo
         _rightMenuButton = item;
     }
 
-    private void SubscribeToFlyoutChanges(DSoftFlyoutPage page)
+    private void SubscribeToFlyoutChanges(DSFlyoutPage page)
     {
         var flyout = page.Flyout;
         if (flyout is null)
