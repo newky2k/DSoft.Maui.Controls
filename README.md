@@ -42,6 +42,8 @@ Features:
     - iOS-style calendar date/time picker with month navigation, a scrollable `SpinnerPickerView`-based month/year picker, an optional "Today" button, today highlight, min/max date enforcement, optional range selection, and a `SpinnerPickerView`-based time picker
 - `DSFlyoutPage`
     - `FlyoutPage` with custom handlers for tablets and foldables: menu on the left or right, Push or Overlay presentation, custom menu width, dimmed detail, docked menu above a width threshold, and hinge-aware sizing on foldables (iOS, Mac Catalyst, Android on .NET 11). Opt in with `UseDSFlyoutPage()`. See [DSFlyoutPage](#dsflyoutpage)
+- `NavigationTitle`
+    - Subtitle, icon and badges in the native navigation bar without a `TitleView` (iOS and Mac Catalyst 26+, Android). Opt in with `UseDSNavigationTitle()`. See [NavigationTitle](#navigationtitle)
 
 This packages also contains `PanPinchContainer` based on `PanPinchContainer` by [CodingOctocat](https://github.com/CodingOctocat/MauiPanPinchContainer)
 
@@ -374,6 +376,36 @@ On a foldable that reports its fold (iOS 27.1 and later and Android, both on .NE
 
 - On Android with the menu on the right, the standard menu button is hidden and a toolbar button is added to the detail's current page instead.
 - The standard Android FlyoutPage docks on tablet sized screens in landscape. Set `FlyoutLayoutBehavior="Popover"` to keep a drawer.
+
+# NavigationTitle
+
+Attached properties that add a subtitle, an icon and badges to the page title in the native bar of a `NavigationPage`. No `TitleView` is needed, and the standard navigation handlers are kept.
+
+```csharp
+builder.UseMauiApp<App>().UseDSNavigationTitle();
+```
+
+```xaml
+<ContentPage Title="My Forms"
+             mauic:NavigationTitle.Badge="40"
+             mauic:NavigationTitle.Subtitle="15-DEC-2026"
+             mauic:NavigationTitle.SubtitleBadge="ABC_DEF"
+             mauic:NavigationTitle.SubtitleBadgeColor="RoyalBlue"
+             mauic:NavigationTitle.Icon="logo.png">
+```
+
+| Property | Description |
+|---|---|
+| `Subtitle` | Text under the title |
+| `Icon` | Image before the title. A `FontImageSource` without a `Color` follows the title color |
+| `Badge`, `BadgeColor` | Outlined text after the title, such as a count. Uses the title color by default |
+| `SubtitleBadge`, `SubtitleBadgeColor` | Pill before the subtitle, such as a code. Uses the subtitle color by default |
+| `FontFamily` | Registered font for the title, subtitle and badges |
+| `IsCentered` | Centers the title on Android. iOS decides the position itself |
+
+- iOS and Mac Catalyst before 26, and Windows, show only the standard title.
+- The title and subtitle follow `NavigationPage.BarTextColor`. A `TitleView` replaces all of it.
+- Shell is not supported.
 
 # Segmented Control
 
