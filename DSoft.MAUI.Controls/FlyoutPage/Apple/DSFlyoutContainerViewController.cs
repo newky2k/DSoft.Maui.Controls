@@ -9,16 +9,16 @@ using UIKit;
 namespace DSoft.Maui.Controls.Platforms;
 
 /// <summary>
-/// A minimal UIViewController that forwards lifecycle calls to <see cref="DSoftFlyoutContainerManager"/>.
+/// A minimal UIViewController that forwards lifecycle calls to <see cref="DSFlyoutContainerManager"/>.
 /// The handler sets this as its ViewController so UIKit lifecycle events reach the manager.
 /// </summary>
-internal class DSoftFlyoutContainerViewController : UIViewController
+internal class DSFlyoutContainerViewController : UIViewController
 {
-    readonly WeakReference<DSoftFlyoutContainerManager> _managerRef;
+    readonly WeakReference<DSFlyoutContainerManager> _managerRef;
 
-    internal DSoftFlyoutContainerViewController(DSoftFlyoutContainerManager manager)
+    internal DSFlyoutContainerViewController(DSFlyoutContainerManager manager)
     {
-        _managerRef = new WeakReference<DSoftFlyoutContainerManager>(manager);
+        _managerRef = new WeakReference<DSFlyoutContainerManager>(manager);
     }
 
     public override void ViewDidLoad()

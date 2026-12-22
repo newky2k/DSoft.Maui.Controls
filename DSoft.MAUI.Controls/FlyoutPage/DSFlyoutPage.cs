@@ -6,9 +6,9 @@ namespace DSoft.Maui.Controls;
 /// <summary>
 /// A <see cref="Microsoft.Maui.Controls.FlyoutPage"/> with consistent rendering on .NET 10 and .NET 11, and extra options for
 /// tablets, foldables and dual-screen devices: flyout side, flyout width, presentation style and a width based split threshold.
-/// Opt in with <c>UseDSoftFlyoutPage()</c> on the app builder. Without it the page falls back to the default FlyoutPage handler.
+/// Opt in with <c>UseDSFlyoutPage()</c> on the app builder. Without it the page falls back to the default FlyoutPage handler.
 /// </summary>
-public class DSoftFlyoutPage : MauiFlyoutPage
+public class DSFlyoutPage : MauiFlyoutPage
 {
     #region Fields
 
@@ -21,7 +21,7 @@ public class DSoftFlyoutPage : MauiFlyoutPage
     #region FlyoutSide
 
     public static readonly BindableProperty FlyoutSideProperty = BindableProperty.Create(
-        nameof(FlyoutSide), typeof(FlyoutSide), typeof(DSoftFlyoutPage), FlyoutSide.Auto);
+        nameof(FlyoutSide), typeof(FlyoutSide), typeof(DSFlyoutPage), FlyoutSide.Auto);
 
     /// <summary>The edge the flyout comes from. Default <see cref="FlyoutSide.Auto"/> follows the flow direction.</summary>
     public FlyoutSide FlyoutSide
@@ -35,7 +35,7 @@ public class DSoftFlyoutPage : MauiFlyoutPage
     #region FlyoutWidth
 
     public static readonly BindableProperty FlyoutWidthProperty = BindableProperty.Create(
-        nameof(FlyoutWidth), typeof(double), typeof(DSoftFlyoutPage), -1d);
+        nameof(FlyoutWidth), typeof(double), typeof(DSFlyoutPage), -1d);
 
     /// <summary>
     /// Fixed flyout width in device independent units, used on every screen size. Zero or negative (the default) means the standard
@@ -52,7 +52,7 @@ public class DSoftFlyoutPage : MauiFlyoutPage
     #region FlyoutWidthRatio
 
     public static readonly BindableProperty FlyoutWidthRatioProperty = BindableProperty.Create(
-        nameof(FlyoutWidthRatio), typeof(double), typeof(DSoftFlyoutPage), -1d);
+        nameof(FlyoutWidthRatio), typeof(double), typeof(DSFlyoutPage), -1d);
 
     /// <summary>
     /// Flyout width as a fraction (0 to 1) of the page width on a phone-sized page (under 600), for example 0.7. On a wider page, such as
@@ -70,7 +70,7 @@ public class DSoftFlyoutPage : MauiFlyoutPage
     #region FlyoutPresentation
 
     public static readonly BindableProperty FlyoutPresentationProperty = BindableProperty.Create(
-        nameof(FlyoutPresentation), typeof(FlyoutPresentation), typeof(DSoftFlyoutPage), FlyoutPresentation.Auto);
+        nameof(FlyoutPresentation), typeof(FlyoutPresentation), typeof(DSFlyoutPage), FlyoutPresentation.Auto);
 
     /// <summary>How the flyout is shown in popover mode: overlay, push, or automatic by device.</summary>
     public FlyoutPresentation FlyoutPresentation
@@ -84,7 +84,7 @@ public class DSoftFlyoutPage : MauiFlyoutPage
     #region SplitThreshold
 
     public static readonly BindableProperty SplitThresholdProperty = BindableProperty.Create(
-        nameof(SplitThreshold), typeof(double), typeof(DSoftFlyoutPage), 0d,
+        nameof(SplitThreshold), typeof(double), typeof(DSFlyoutPage), 0d,
         propertyChanged: OnSplitThresholdChanged);
 
     /// <summary>
@@ -100,14 +100,14 @@ public class DSoftFlyoutPage : MauiFlyoutPage
     }
 
     private static void OnSplitThresholdChanged(BindableObject bindable, object oldValue, object newValue)
-        => ((DSoftFlyoutPage)bindable).UpdateSplit();
+        => ((DSFlyoutPage)bindable).UpdateSplit();
 
     #endregion
 
     #region FollowHinge
 
     public static readonly BindableProperty FollowHingeProperty = BindableProperty.Create(
-        nameof(FollowHinge), typeof(bool), typeof(DSoftFlyoutPage), true);
+        nameof(FollowHinge), typeof(bool), typeof(DSFlyoutPage), true);
 
     /// <summary>
     /// On a foldable or dual-screen phone that is open and spanning both screens, the flyout is half the page while the device is
@@ -125,7 +125,7 @@ public class DSoftFlyoutPage : MauiFlyoutPage
     #region DimDetail
 
     public static readonly BindableProperty DimDetailProperty = BindableProperty.Create(
-        nameof(DimDetail), typeof(bool), typeof(DSoftFlyoutPage), false);
+        nameof(DimDetail), typeof(bool), typeof(DSFlyoutPage), false);
 
     /// <summary>Dim the detail while the flyout is open. Default false, like the standard FlyoutPage (also see the iOS ApplyShadow setting).</summary>
     public bool DimDetail
@@ -139,7 +139,7 @@ public class DSoftFlyoutPage : MauiFlyoutPage
     #region ScrimColor
 
     public static readonly BindableProperty ScrimColorProperty = BindableProperty.Create(
-        nameof(ScrimColor), typeof(Color), typeof(DSoftFlyoutPage), null);
+        nameof(ScrimColor), typeof(Color), typeof(DSFlyoutPage), null);
 
     /// <summary>Colour of the overlay dimming the detail while the flyout is open. Null uses the platform default.</summary>
     public Color ScrimColor

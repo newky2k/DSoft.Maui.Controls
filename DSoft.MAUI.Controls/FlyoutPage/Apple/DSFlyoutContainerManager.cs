@@ -16,12 +16,12 @@ namespace DSoft.Maui.Controls.Platforms;
 /// <summary>
 /// Manages flyout/detail split layout with pan gesture, tap-to-close, and animated show/hide.
 /// Pure UIKit — no Controls references.
-/// Communicates state changes back through <see cref="IDSoftFlyoutContainerDelegate"/>.
+/// Communicates state changes back through <see cref="IDSFlyoutContainerDelegate"/>.
 /// </summary>
-internal class DSoftFlyoutContainerManager
+internal class DSFlyoutContainerManager
 {
 
-	readonly WeakReference<IDSoftFlyoutContainerDelegate> _delegateRef;
+	readonly WeakReference<IDSFlyoutContainerDelegate> _delegateRef;
 	WeakReference<UIViewController> _parentVCRef;
 
 	// Container views (plain UIViews that hold child VC views)
@@ -63,16 +63,16 @@ internal class DSoftFlyoutContainerManager
 	FlyoutPresentation _presentation = FlyoutPresentation.Auto;
 
 
-	internal DSoftFlyoutContainerManager(IDSoftFlyoutContainerDelegate containerDelegate)
+	internal DSFlyoutContainerManager(IDSFlyoutContainerDelegate containerDelegate)
 	{
-		_delegateRef = new WeakReference<IDSoftFlyoutContainerDelegate>(containerDelegate);
+		_delegateRef = new WeakReference<IDSFlyoutContainerDelegate>(containerDelegate);
 	}
 
 
 	/// <summary>
 	/// On iPad, the flyout overlaps the detail (slides over from left).
 	/// On iPhone, the detail slides right to reveal the flyout behind it.
-	/// Consumers can override via <see cref="IDSoftFlyoutContainerDelegate.GetFlyoutOverlapsDetail"/> to force overlay mode.
+	/// Consumers can override via <see cref="IDSFlyoutContainerDelegate.GetFlyoutOverlapsDetail"/> to force overlay mode.
 	/// </summary>
 	bool FlyoutOverlapsDetailsInPopoverMode => _presentation switch
 	{
@@ -94,7 +94,7 @@ internal class DSoftFlyoutContainerManager
 	UIView ParentView => _parentVCRef is not null && _parentVCRef.TryGetTarget(out var vc) ? vc.View : null;
 
 	/// <summary>
-	/// The currently-hosted Detail child VC. Used by <see cref="DSoftFlyoutContainerViewController"/>
+	/// The currently-hosted Detail child VC. Used by <see cref="DSFlyoutContainerViewController"/>
 	/// to route status-bar/home-indicator delegate queries explicitly to Detail, matching the
 	/// legacy renderer's behavior (it never asked the Flyout VC for these).
 	/// </summary>
@@ -191,7 +191,7 @@ internal class DSoftFlyoutContainerManager
 			if (FlyoutOverlapsDetailsInPopoverMode)
 			{
 				// notifyDelegate: false — rotation is platform-initiated.
-				// Preserve manual presented state only if the consumer opted in (see IDSoftFlyoutContainerDelegate.GetPreservePresentedStateOnTransition).
+				// Preserve manual presented state only if the consumer opted in (see IDSFlyoutContainerDelegate.GetPreservePresentedStateOnTransition).
 				bool targetPresented = shouldSplit || (_preservePresentedStateOnTransition && _isPresented);
 				SetPresented(targetPresented, animated: true, notifyDelegate: false);
 			}
@@ -330,7 +330,7 @@ internal class DSoftFlyoutContainerManager
 			return;
 		}
 
-		// Resolving to Flyout mode: preserve presented state only if opted in (see IDSoftFlyoutContainerDelegate.GetPreservePresentedStateOnTransition),
+		// Resolving to Flyout mode: preserve presented state only if opted in (see IDSFlyoutContainerDelegate.GetPreservePresentedStateOnTransition),
 		// otherwise force-close/open to match ShouldShowSplitMode.
 		bool shouldPresent;
 		if (behavior == FlyoutBehavior.Disabled)
@@ -621,7 +621,7 @@ internal class DSoftFlyoutContainerManager
 			}
 
 			// Shadow only makes sense in overlay mode (flyout on top of detail).
-			// Skip dimming when opted in (see IDSoftFlyoutContainerDelegate.GetSkipShadowInSplitMode) and either:
+			// Skip dimming when opted in (see IDSFlyoutContainerDelegate.GetSkipShadowInSplitMode) and either:
 			//  - the idiom is Pad or Mac Catalyst (desktop/tablet split-view UX never dims the detail pane), or
 			//  - ShouldShowSplitMode is true (covers Shell's Locked+RTL split layout on iPhone too, not just Pad/Mac).
 			bool isDesktopOrTabletIdiom = UIDevice.CurrentDevice.UserInterfaceIdiom == UIUserInterfaceIdiom.Pad

@@ -40,8 +40,8 @@ Features:
     - Drum-roll / wheel-style picker — scroll vertically to select a value; surrounding items fade and scale to create the iOS spinner feel
 - `DatePickerView`
     - iOS-style calendar date/time picker with month navigation, a scrollable `SpinnerPickerView`-based month/year picker, an optional "Today" button, today highlight, min/max date enforcement, optional range selection, and a `SpinnerPickerView`-based time picker
-- `DSoftFlyoutPage`
-    - `FlyoutPage` with custom handlers for tablets and foldables: menu on the left or right, Push or Overlay presentation, custom menu width, dimmed detail, docked menu above a width threshold, and hinge-aware sizing on foldables (iOS, Mac Catalyst, Android on .NET 11). Opt in with `UseDSoftFlyoutPage()`. See [DSoftFlyoutPage](#dsoftflyoutpage)
+- `DSFlyoutPage`
+    - `FlyoutPage` with custom handlers for tablets and foldables: menu on the left or right, Push or Overlay presentation, custom menu width, dimmed detail, docked menu above a width threshold, and hinge-aware sizing on foldables (iOS, Mac Catalyst, Android on .NET 11). Opt in with `UseDSFlyoutPage()`. See [DSFlyoutPage](#dsflyoutpage)
 
 This packages also contains `PanPinchContainer` based on `PanPinchContainer` by [CodingOctocat](https://github.com/CodingOctocat/MauiPanPinchContainer)
 
@@ -325,11 +325,11 @@ There are no plans to release a NuGet version for the time being, as PanPinchCon
 - Inertial panning
 - Slightly more than 10x temporarily scaling
 
-# DSoftFlyoutPage
+# DSFlyoutPage
 
 A `FlyoutPage` that works better on tablets and foldables. With no properties set it behaves exactly like the standard MAUI `FlyoutPage`. It is opt in, and a standard `FlyoutPage` is never affected.
 
-It is based on the `FlyoutPage` implementation in .NET MAUI itself. `DSoftFlyoutPage` derives from MAUI's `FlyoutPage`. The iOS and Mac Catalyst handler is ported from the .NET 11 `FlyoutViewHandler`, and the Android handler extends MAUI's `FlyoutViewHandler` and `MauiDrawerLayout`. MAUI is MIT licensed (dotnet/maui). See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for the licence text.
+It is based on the `FlyoutPage` implementation in .NET MAUI itself. `DSFlyoutPage` derives from MAUI's `FlyoutPage`. The iOS and Mac Catalyst handler is ported from the .NET 11 `FlyoutViewHandler`, and the Android handler extends MAUI's `FlyoutViewHandler` and `MauiDrawerLayout`. MAUI is MIT licensed (dotnet/maui). See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for the licence text.
 
 | Platform | Support |
 |---|---|
@@ -340,14 +340,14 @@ It is based on the `FlyoutPage` implementation in .NET MAUI itself. `DSoftFlyout
 ## Setup
 
 ```csharp
-builder.UseMauiApp<App>().UseDSoftFlyoutPage();
+builder.UseMauiApp<App>().UseDSFlyoutPage();
 ```
 
 ```xaml
-<mauic:DSoftFlyoutPage FlyoutSide="Right" FlyoutPresentation="Push" DimDetail="True" SplitThreshold="700">
-    <mauic:DSoftFlyoutPage.Flyout>...</mauic:DSoftFlyoutPage.Flyout>
-    <mauic:DSoftFlyoutPage.Detail>...</mauic:DSoftFlyoutPage.Detail>
-</mauic:DSoftFlyoutPage>
+<mauic:DSFlyoutPage FlyoutSide="Right" FlyoutPresentation="Push" DimDetail="True" SplitThreshold="700">
+    <mauic:DSFlyoutPage.Flyout>...</mauic:DSFlyoutPage.Flyout>
+    <mauic:DSFlyoutPage.Detail>...</mauic:DSFlyoutPage.Detail>
+</mauic:DSFlyoutPage>
 ```
 
 ## Properties
