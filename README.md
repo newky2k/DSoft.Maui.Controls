@@ -350,6 +350,8 @@ builder.UseMauiApp<App>().UseDSFlyoutPage();
 </mauic:DSFlyoutPage>
 ```
 
+`DSFlyoutPage` was called `DSoftFlyoutPage` in its first releases. The old class and `UseDSoftFlyoutPage()` still work but are marked obsolete and will be removed in a future version.
+
 ## Properties
 
 | Property | Default | Description |

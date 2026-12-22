@@ -42,5 +42,10 @@ namespace Microsoft.Maui.Hosting
 
             return builder;
         }
+
+        /// <summary>The original name of <see cref="UseDSFlyoutPage"/>, kept so existing apps still compile and run.</summary>
+        [Obsolete("UseDSoftFlyoutPage has been renamed. Use UseDSFlyoutPage instead. This method will be removed in a future version.")]
+        [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+        public static MauiAppBuilder UseDSoftFlyoutPage(this MauiAppBuilder builder) => builder.UseDSFlyoutPage();
     }
 }
