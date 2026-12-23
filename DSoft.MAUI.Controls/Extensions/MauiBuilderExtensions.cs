@@ -43,6 +43,30 @@ namespace Microsoft.Maui.Hosting
             return builder;
         }
 
+        /// <summary>
+        /// Opt in to live <see cref="DSFormFactor"/> updates: <see cref="DSFormFactor.Current"/> and <c>OnFormFactor</c> then follow
+        /// folding, unfolding and window size. Hinge state needs .NET 11; on .NET 10 only the window size is used.
+        /// </summary>
+        /// <param name="builder">The app builder.</param>
+        /// <param name="tabletMinimumSize">Shorter side of the window, in device-independent units, from which it counts as a tablet.</param>
+        /// <param name="partiallyOpenIsTablet">Whether a partly open foldable counts as a tablet.</param>
+        public static MauiAppBuilder UseDSFormFactor(this MauiAppBuilder builder, double tabletMinimumSize = DSFormFactor.DefaultTabletMinimumSize, bool partiallyOpenIsTablet = true)
+        {
+            DSFormFactor.TabletMinimumSize = tabletMinimumSize;
+            DSFormFactor.PartiallyOpenIsTablet = partiallyOpenIsTablet;
+
+            // Before the content, so the value is right by the time the first page is built on screen.
+            Microsoft.Maui.Handlers.WindowHandler.Mapper.PrependToMapping(nameof(IWindow.Content), (handler, window) =>
+            {
+                if (window is Window mauiWindow && handler.PlatformView is { } platformWindow)
+                {
+                    DSFormFactor.Track(mauiWindow, platformWindow);
+                }
+            });
+
+            return builder;
+        }
+
         /// <summary>The original name of <see cref="UseDSFlyoutPage"/>, kept so existing apps still compile and run.</summary>
         [Obsolete("UseDSoftFlyoutPage has been renamed. Use UseDSFlyoutPage instead. This method will be removed in a future version.")]
         [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]

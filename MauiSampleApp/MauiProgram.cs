@@ -12,6 +12,7 @@ namespace MauiSampleApp
                 .UseMauiApp<App>()
                 .UseDSoftControls()
                 .UseDSFlyoutPage()
+                .UseDSFormFactor()
                 .UseSkiaSharp()
                 .ConfigureFonts(fonts =>
                 {
