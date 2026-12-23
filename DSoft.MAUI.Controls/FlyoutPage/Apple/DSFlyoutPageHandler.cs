@@ -2,6 +2,7 @@
 // Copyright (c) .NET Foundation and Contributors. Licensed under the MIT License.
 // See THIRD-PARTY-NOTICES.md in the repository root for the full licence text.
 #if IOS || MACCATALYST
+using System.Collections.Specialized;
 using System.ComponentModel;
 using DSoft.Maui.Controls.Core.Enums;
 using Microsoft.Maui;
@@ -90,11 +91,14 @@ public class DSFlyoutPageHandler : ViewHandler<DSFlyoutPage, UIView>, IDSFlyoutC
         ViewController = _containerVC;
 
         StartHingeUpdates(platformView);
+        StartVerticalBarUpdates(platformView);
     }
 
     protected override void DisconnectHandler(UIView platformView)
     {
         StopHingeUpdates(platformView);
+        StopVerticalBarUpdates(platformView);
+        ObserveToolbars(null);
         UnsubscribeFlyoutChanges();
 
         if (VirtualView is not null)
@@ -299,6 +303,7 @@ public class DSFlyoutPageHandler : ViewHandler<DSFlyoutPage, UIView>, IDSFlyoutC
         }
 
         SubscribeToFlyoutChanges(page);
+        ObserveToolbars(page);
 
         if (page.Detail?.Handler is not IPlatformViewHandler detailHandler || detailHandler.ViewController is null)
         {
@@ -379,6 +384,49 @@ public class DSFlyoutPageHandler : ViewHandler<DSFlyoutPage, UIView>, IDSFlyoutC
         });
     }
 
+#if NET11_0_OR_GREATER && IOS
+    private IUITraitChangeRegistration _verticalBarRegistration;
+
+    // The vertical bar is new in iOS 27.1 and only in the .NET 11 bindings. It comes and goes with the size and orientation of the window.
+    private void StartVerticalBarUpdates(UIView view)
+    {
+        if (OperatingSystem.IsIOSVersionAtLeast(27, 1))
+        {
+            var weakHandler = new WeakReference<DSFlyoutPageHandler>(this);
+            _verticalBarRegistration = view.RegisterForTraitChanges(UITraitCollection.SystemTraitsAffectingVerticalBarEdge, (_, _) =>
+            {
+                if (weakHandler.TryGetTarget(out var handler))
+                {
+                    handler.UpdateBarButton();
+                }
+            });
+        }
+    }
+
+    private void StopVerticalBarUpdates(UIView view)
+    {
+        if (_verticalBarRegistration is not null)
+        {
+            view.UnregisterForTraitChanges(_verticalBarRegistration);
+            _verticalBarRegistration = null;
+        }
+    }
+
+    // Read from the flyout's own view: while the device folds or unfolds, the detail page still has the old value.
+    private bool HasVerticalBar()
+        => OperatingSystem.IsIOSVersionAtLeast(27, 1) && PlatformView?.TraitCollection.VerticalBarEdge is UIVerticalBarEdge.Leading or UIVerticalBarEdge.Trailing;
+#else
+    private void StartVerticalBarUpdates(UIView view)
+    {
+    }
+
+    private void StopVerticalBarUpdates(UIView view)
+    {
+    }
+
+    private bool HasVerticalBar() => false;
+#endif
+
     private void SetBarButton(UIViewController vc, bool onRight, UIBarButtonItem item)
     {
         if (!onRight)
@@ -387,18 +435,49 @@ public class DSFlyoutPageHandler : ViewHandler<DSFlyoutPage, UIView>, IDSFlyoutC
             return;
         }
 
-        // Merge with the page's own right-hand toolbar items instead of replacing them. The first item is the rightmost.
+        // Merge with the page's own right-hand toolbar items instead of replacing them. In a normal bar the first item is the
+        // rightmost, so the menu button goes first. A vertical bar runs the same items the other way, so there it goes last to be on top.
         var items = (vc.NavigationItem.RightBarButtonItems ?? Array.Empty<UIBarButtonItem>())
             .Where(i => !ReferenceEquals(i, _rightMenuButton))
             .ToList();
 
         if (item is not null)
         {
-            items.Insert(0, item);
+            items.Insert(item.Image is not null && HasVerticalBar() ? items.Count : 0, item);
         }
 
         vc.NavigationItem.RightBarButtonItems = items.ToArray();
         _rightMenuButton = item;
+    }
+
+    private readonly List<INotifyCollectionChanged> _observedToolbars = new();
+
+    // MAUI replaces the whole list whenever the page's toolbar items change, which drops the menu button, so put it back afterwards.
+    private void ObserveToolbars(DSFlyoutPage page)
+    {
+        foreach (var toolbar in _observedToolbars)
+        {
+            toolbar.CollectionChanged -= OnToolbarItemsChanged;
+        }
+
+        _observedToolbars.Clear();
+
+        foreach (var source in new[] { page, page?.Detail, (page?.Detail as NavigationPage)?.RootPage })
+        {
+            if (source?.ToolbarItems is INotifyCollectionChanged toolbar && !_observedToolbars.Contains(toolbar))
+            {
+                toolbar.CollectionChanged += OnToolbarItemsChanged;
+                _observedToolbars.Add(toolbar);
+            }
+        }
+    }
+
+    private void OnToolbarItemsChanged(object sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (_rightMenuButton is not null)
+        {
+            CoreFoundation.DispatchQueue.MainQueue.DispatchAsync(UpdateBarButton);
+        }
     }
 
     private void SubscribeToFlyoutChanges(DSFlyoutPage page)
