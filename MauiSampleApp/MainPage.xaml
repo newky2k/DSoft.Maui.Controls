@@ -25,6 +25,7 @@
             <Button Margin="30,5,30,5" Text="Flyout Page" Clicked="OnFlyoutPageClicked" />
             <Button Margin="30,5,30,5" Text="Form Factor" Clicked="OnFormFactorPageClicked" />
             <Button Margin="30,5,30,5" Text="Gradient Border" Clicked="OnGradientBorderPageClicked" />
+            <Button Margin="30,5,30,5" Text="Navigation Title" Clicked="OnNavigationTitlePageClicked" />
         </VerticalStackLayout>
     </ScrollView>
     

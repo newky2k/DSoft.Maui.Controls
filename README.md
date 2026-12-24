@@ -44,6 +44,8 @@ Features:
     - `FlyoutPage` with custom handlers for tablets and foldables: menu on the left or right, Push or Overlay presentation, custom menu width, dimmed detail, docked menu above a width threshold, and hinge-aware sizing on foldables (iOS, Mac Catalyst, Android on .NET 11). Opt in with `UseDSFlyoutPage()`. See [DSFlyoutPage](#dsflyoutpage)
 - `DSFormFactor`
     - Tells the app whether to show its phone or tablet layout, live, as a foldable opens and closes or the window is resized. Includes the `OnFormFactor` markup extension, a changing version of `OnIdiom`. Opt in with `UseDSFormFactor()`. See [DSFormFactor](#dsformfactor)
+- `NavigationTitle`
+    - Subtitle, icon and badges in the native navigation bar without a `TitleView` (iOS and Mac Catalyst 26+, Android). Opt in with `UseDSNavigationTitle()`. See [NavigationTitle](#navigationtitle)
 
 This packages also contains `PanPinchContainer` based on `PanPinchContainer` by [CodingOctocat](https://github.com/CodingOctocat/MauiPanPinchContainer)
 
@@ -429,6 +431,36 @@ DSFormFactor.CurrentChanged += OnFormFactorChanged;
 - On iOS the value changes to `Phone` before the system switches to the outer screen, so it can be used for orientation locks.
 - A narrow window on an iPad or Android tablet is `Phone`. If you lock orientation on phones, also check `DeviceInfo.Idiom` so a real tablet is not locked.
 - `Current` and `OnFormFactor` follow the app's main window. Use `GetFormFactor()` on a page for other windows.
+
+# NavigationTitle
+
+Attached properties that add a subtitle, an icon and badges to the page title in the native bar of a `NavigationPage`. No `TitleView` is needed, and the standard navigation handlers are kept.
+
+```csharp
+builder.UseMauiApp<App>().UseDSNavigationTitle();
+```
+
+```xaml
+<ContentPage Title="My Forms"
+             mauic:NavigationTitle.Badge="40"
+             mauic:NavigationTitle.Subtitle="15-DEC-2026"
+             mauic:NavigationTitle.SubtitleBadge="ABC_DEF"
+             mauic:NavigationTitle.SubtitleBadgeColor="RoyalBlue"
+             mauic:NavigationTitle.Icon="logo.png">
+```
+
+| Property | Description |
+|---|---|
+| `Subtitle` | Text under the title |
+| `Icon` | Image before the title. A `FontImageSource` without a `Color` follows the title color |
+| `Badge`, `BadgeColor` | Outlined text after the title, such as a count. Uses the title color by default |
+| `SubtitleBadge`, `SubtitleBadgeColor` | Pill before the subtitle, such as a code. Uses the subtitle color by default |
+| `FontFamily` | Registered font for the title, subtitle and badges |
+| `IsCentered` | Centers the title on Android. iOS decides the position itself |
+
+- iOS and Mac Catalyst before 26, and Windows, show only the standard title.
+- The title and subtitle follow `NavigationPage.BarTextColor`. A `TitleView` replaces all of it.
+- Shell is not supported.
 
 # Segmented Control
 

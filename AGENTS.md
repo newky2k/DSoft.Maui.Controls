@@ -69,6 +69,7 @@ There is no automated test project. Verification is done manually by running the
 | WizardPage | WizardView |
 | SegmentedControlPage | SegmentedControl |
 | FormFactorPage | DSFormFactor, OnFormFactor |
+| NavigationTitlePage | NavigationTitle |
 
 When adding or modifying a control, add or update the corresponding demo page in `MauiSampleApp`.
 
@@ -91,6 +92,7 @@ When adding or modifying a control, add or update the corresponding demo page in
 | `PanPinchContainer` | `ContentView` | Pan/pinch/zoom image container (1×–10×) |
 | `DSFlyoutPage` | `FlyoutPage` | FlyoutPage with a custom iOS/Mac Catalyst handler (ported from the .NET 11 FlyoutViewHandler, MIT). Adds `FlyoutSide`, `FlyoutWidth`, `FlyoutWidthRatio`, `FlyoutPresentation`, `SplitThreshold`, `DimDetail`, `ScrimColor`. Opt in with `builder.UseDSFlyoutPage()` (separate from `UseDSoftControls()`); the handler is registered only for `DSFlyoutPage`, so a standard `FlyoutPage` is never affected. Android (net11 only) has its own handler built on MAUI's `MauiDrawerLayout`: right-hand menu, Push/Overlay, dim, `FlyoutWidth`/`FlyoutWidthRatio`, `SplitThreshold` docking, and fold posture from Jetpack WindowManager. Android on net10 and Windows still use the default handler. On a foldable that reports its hinge (iOS 27.1+ on net11, Android on net11), `Hinge` and `FollowHinge` size the menu by posture: half the page partly open, a fixed 320 flat Source in `FlyoutPage/` (the UIKit handler is shared by iOS and Mac Catalyst behind `#if IOS \|\| MACCATALYST`) |
 | `DSFormFactor` | static class | Live Phone/Tablet value from hinge state and window size, with `CurrentChanged`, `GetFormFactor()` and the `OnFormFactor` markup extension. Opt in with `builder.UseDSFormFactor()`, which hooks `WindowHandler.Mapper`; one `FormFactorTracker` per window. On Android `HingeTracker` reports `Closed` for any device showing no fold, so the tracker treats it as unknown and uses the size. Source in `FormFactor/` |
+| `NavigationTitle` | attached properties | Native subtitle, icon and badges in a `NavigationPage` bar, without a TitleView. Opt in with `builder.UseDSNavigationTitle()`. `NavigationTitleTracker` follows the current page of each `NavigationPage`; the MAUI handlers are only appended to, never replaced. iOS/Mac Catalyst 26+ uses attributed titles, Android uses spans on the shared toolbar. Shell is not supported. Source in `NavigationTitle/` |
 
 ## Coding Conventions
 

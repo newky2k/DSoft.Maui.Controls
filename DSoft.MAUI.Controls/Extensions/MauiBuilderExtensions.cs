@@ -1,5 +1,5 @@
 ﻿using DSoft.Maui.Controls;
-#if IOS || MACCATALYST
+#if IOS || MACCATALYST || ANDROID
 using DSoft.Maui.Controls.Platforms;
 #endif
 using DSoft.Maui.Controls.TouchTracking;
@@ -63,6 +63,28 @@ namespace Microsoft.Maui.Hosting
                     DSFormFactor.Track(mauiWindow, platformWindow);
                 }
             });
+
+            return builder;
+        }
+
+        /// <summary>
+        /// Opt in to <see cref="NavigationTitle"/>, a native subtitle, title icon and badges in the bar of a <c>NavigationPage</c>
+        /// on iOS 26 and later, Mac Catalyst 26 and later, and Android. The standard navigation handlers are kept. Without this
+        /// call the <c>NavigationTitle</c> properties have no effect. Shell is not supported.
+        /// </summary>
+        public static MauiAppBuilder UseDSNavigationTitle(this MauiAppBuilder builder)
+        {
+#if IOS || MACCATALYST || ANDROID
+            Microsoft.Maui.Handlers.ViewHandler.ViewMapper.AppendToMapping(nameof(NavigationTitle), (handler, view) =>
+            {
+                if (view is Microsoft.Maui.Controls.NavigationPage navigationPage)
+                    NavigationTitleTracker.Attach(navigationPage);
+            });
+#endif
+#if ANDROID
+            Microsoft.Maui.Handlers.ToolbarHandler.Mapper.AppendToMapping(nameof(IToolbar.Title), (handler, toolbar) =>
+                NavigationTitleTracker.OnToolbarTitleChanged(toolbar));
+#endif
 
             return builder;
         }
