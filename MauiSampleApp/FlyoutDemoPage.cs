@@ -132,6 +132,12 @@ public class FlyoutDemoPage : DSFlyoutPage
         {
             Title = "Flyout demo",
             BackgroundColor = Colors.White,
+            // The page's own buttons, to show that the menu button stays first among them.
+            ToolbarItems =
+            {
+                new ToolbarItem { Text = "Sort", IconImageSource = new FontImageSource { Glyph = "⇅", Size = 22, Color = Colors.Black } },
+                new ToolbarItem { Text = "Scan", IconImageSource = new FontImageSource { Glyph = "⊞", Size = 22, Color = Colors.Black } },
+            },
             Content = new ScrollView
             {
                 Content = new VerticalStackLayout
