@@ -41,10 +41,25 @@ internal sealed class IconSpan(Drawable icon, bool tint) : ReplacementSpan
     private static int GetHeight(Paint paint) => (int)(paint.TextSize * 1.15f);
 }
 
+/// <summary>A space with a fixed width in pixels.</summary>
+internal sealed class GapSpan(int width) : ReplacementSpan
+{
+    public override int GetSize(Paint paint, ICharSequence text, int start, int end, Paint.FontMetricsInt metrics)
+    {
+        paint.GetFontMetricsInt(metrics);
+
+        return width;
+    }
+
+    public override void Draw(Canvas canvas, ICharSequence text, int start, int end, float x, int top, int y, int bottom, Paint paint)
+    {
+    }
+}
+
 /// <summary>
-/// Draws its text smaller, in a rounded outline. The text stays in the title, so screen readers still read it.
+/// Draws its text smaller, in a rounded shape. The text stays in the title, so screen readers still read it.
 /// </summary>
-internal sealed class BadgeSpan(Color color, bool isPill) : ReplacementSpan
+internal sealed class BadgeSpan(NavigationTitleTracker.Badge badge, float density) : ReplacementSpan
 {
     public override int GetSize(Paint paint, ICharSequence text, int start, int end, Paint.FontMetricsInt metrics)
     {
@@ -62,32 +77,71 @@ internal sealed class BadgeSpan(Color color, bool isPill) : ReplacementSpan
         var height = GetHeight(paint);
         var width = GetWidth(badgePaint, paint, text, start, end);
         var center = SpanMetrics.GetCapitalCenter(paint, y);
+        var standardRadius = badge.IsPill ? height / 2 : height / 4;
+        var radius = badge.CornerRadius < 0 ? standardRadius : Math.Min((float)badge.CornerRadius * density, Math.Min(width, height) / 2);
+        var textX = x + (width - badgePaint.MeasureText(text, start, end)) / 2;
+        var textY = center + SpanMetrics.GetCapitalHeight(badgePaint) / 2;
+
+        using var shapePaint = new Paint(badgePaint);
+        shapePaint.Color = badge.Color?.ToPlatform() ?? paint.Color;
+
+        using var bounds = new RectF(x, center - height / 2, x + width, center + height / 2);
+
+        if (badge.IsSolid)
+        {
+            // Without a text color the text is cut out of the shape, which needs a layer so only the shape is erased.
+            var isCutOut = badge.TextColor is null;
+            var layer = isCutOut ? canvas.SaveLayer(bounds, null) : 0;
+
+            canvas.DrawRoundRect(bounds, radius, radius, shapePaint);
+
+            using var cutOut = isCutOut ? new PorterDuffXfermode(PorterDuff.Mode.DstOut) : null;
+
+            if (isCutOut)
+            {
+                badgePaint.Color = global::Android.Graphics.Color.Black;
+                badgePaint.SetXfermode(cutOut);
+            }
+
+            canvas.DrawText(text, start, end, textX, textY, badgePaint);
+
+            if (isCutOut)
+                canvas.RestoreToCount(layer);
+
+            return;
+        }
+
+        canvas.DrawText(text, start, end, textX, textY, badgePaint);
+
         var line = paint.TextSize / 16;
-        var radius = isPill ? height / 2 : height / 4;
+        var outlineRadius = Math.Max(radius - line / 2, 0);
 
-        canvas.DrawText(text, start, end, x + (width - badgePaint.MeasureText(text, start, end)) / 2,
-            center + SpanMetrics.GetCapitalHeight(badgePaint) / 2, badgePaint);
-
-        badgePaint.SetStyle(Paint.Style.Stroke);
-        badgePaint.StrokeWidth = line;
-        using var outline = new RectF(x + line / 2, center - height / 2 + line / 2, x + width - line / 2, center + height / 2 - line / 2);
-        canvas.DrawRoundRect(outline, radius, radius, badgePaint);
+        shapePaint.SetStyle(Paint.Style.Stroke);
+        shapePaint.StrokeWidth = line;
+        bounds.Inset(line / 2, line / 2);
+        canvas.DrawRoundRect(bounds, outlineRadius, outlineRadius, shapePaint);
     }
 
     private Paint CreatePaint(Paint paint)
     {
         var badgePaint = new Paint(paint) { TextSize = paint.TextSize * 0.8f };
 
-        if (color is not null)
-            badgePaint.Color = color.ToPlatform();
+        if (badge.TextColor is Color textColor)
+            badgePaint.Color = textColor.ToPlatform();
 
         return badgePaint;
     }
 
     private static float GetHeight(Paint paint) => paint.TextSize * 1.1f;
 
-    private static float GetWidth(Paint badgePaint, Paint paint, ICharSequence text, int start, int end) =>
-        Math.Max(badgePaint.MeasureText(text, start, end) + GetHeight(paint) * 0.7f, GetHeight(paint));
+    private float GetWidth(Paint badgePaint, Paint paint, ICharSequence text, int start, int end)
+    {
+        var textWidth = badgePaint.MeasureText(text, start, end);
+
+        return badge.Padding < 0
+            ? Math.Max(textWidth + GetHeight(paint) * 0.7f, GetHeight(paint))
+            : textWidth + (float)badge.Padding * density * 2;
+    }
 }
 
 internal static class SpanMetrics

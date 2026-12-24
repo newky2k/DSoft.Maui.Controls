@@ -42,7 +42,7 @@ public static class NavigationTitle
     #region Badge
 
     /// <summary>
-    /// A short text in a rounded outline after the title, such as a count. Null or empty shows no badge.
+    /// A short text in a rounded shape next to the title, such as a count. Null or empty shows no badge.
     /// </summary>
     public static readonly BindableProperty BadgeProperty = BindableProperty.CreateAttached(
         "Badge", typeof(string), typeof(NavigationTitle), null);
@@ -58,7 +58,7 @@ public static class NavigationTitle
     #region BadgeColor
 
     /// <summary>
-    /// The outline and text color of the title badge. Null uses the title color.
+    /// The color of the title badge: its outline and text, or its fill when solid. Null uses the title color.
     /// </summary>
     public static readonly BindableProperty BadgeColorProperty = BindableProperty.CreateAttached(
         "BadgeColor", typeof(Color), typeof(NavigationTitle), null);
@@ -71,10 +71,107 @@ public static class NavigationTitle
 
     #endregion
 
+    #region BadgeStyle
+
+    /// <summary>
+    /// Whether the title badge is outlined or solid.
+    /// </summary>
+    public static readonly BindableProperty BadgeStyleProperty = BindableProperty.CreateAttached(
+        "BadgeStyle", typeof(NavigationBadgeStyle), typeof(NavigationTitle), NavigationBadgeStyle.Outlined);
+
+    /// <summary>Gets the title badge style of a page.</summary>
+    public static NavigationBadgeStyle GetBadgeStyle(BindableObject page) => (NavigationBadgeStyle)page.GetValue(BadgeStyleProperty);
+
+    /// <summary>Sets the title badge style of a page.</summary>
+    public static void SetBadgeStyle(BindableObject page, NavigationBadgeStyle value) => page.SetValue(BadgeStyleProperty, value);
+
+    #endregion
+
+    #region BadgeTextColor
+
+    /// <summary>
+    /// The text color of the title badge. Null uses the badge color when outlined. When solid, null uses black or white, whichever
+    /// reads better on the badge color, or lets the bar show through the text when there is no badge color.
+    /// </summary>
+    public static readonly BindableProperty BadgeTextColorProperty = BindableProperty.CreateAttached(
+        "BadgeTextColor", typeof(Color), typeof(NavigationTitle), null);
+
+    /// <summary>Gets the title badge text color of a page.</summary>
+    public static Color GetBadgeTextColor(BindableObject page) => (Color)page.GetValue(BadgeTextColorProperty);
+
+    /// <summary>Sets the title badge text color of a page.</summary>
+    public static void SetBadgeTextColor(BindableObject page, Color value) => page.SetValue(BadgeTextColorProperty, value);
+
+    #endregion
+
+    #region BadgePadding
+
+    /// <summary>
+    /// The space on the left and right of the text in the title badge. A negative value uses the standard space.
+    /// </summary>
+    public static readonly BindableProperty BadgePaddingProperty = BindableProperty.CreateAttached(
+        "BadgePadding", typeof(double), typeof(NavigationTitle), -1d);
+
+    /// <summary>Gets the title badge padding of a page.</summary>
+    public static double GetBadgePadding(BindableObject page) => (double)page.GetValue(BadgePaddingProperty);
+
+    /// <summary>Sets the title badge padding of a page.</summary>
+    public static void SetBadgePadding(BindableObject page, double value) => page.SetValue(BadgePaddingProperty, value);
+
+    #endregion
+
+    #region BadgeSpacing
+
+    /// <summary>
+    /// The gap between the title badge and the text next to it. A negative value uses the standard gap.
+    /// </summary>
+    public static readonly BindableProperty BadgeSpacingProperty = BindableProperty.CreateAttached(
+        "BadgeSpacing", typeof(double), typeof(NavigationTitle), -1d);
+
+    /// <summary>Gets the title badge spacing of a page.</summary>
+    public static double GetBadgeSpacing(BindableObject page) => (double)page.GetValue(BadgeSpacingProperty);
+
+    /// <summary>Sets the title badge spacing of a page.</summary>
+    public static void SetBadgeSpacing(BindableObject page, double value) => page.SetValue(BadgeSpacingProperty, value);
+
+    #endregion
+
+    #region BadgeCornerRadius
+
+    /// <summary>
+    /// The corner radius of the title badge, up to half its height. A negative value uses the standard corners, which are slightly rounded.
+    /// </summary>
+    public static readonly BindableProperty BadgeCornerRadiusProperty = BindableProperty.CreateAttached(
+        "BadgeCornerRadius", typeof(double), typeof(NavigationTitle), -1d);
+
+    /// <summary>Gets the title badge corner radius of a page.</summary>
+    public static double GetBadgeCornerRadius(BindableObject page) => (double)page.GetValue(BadgeCornerRadiusProperty);
+
+    /// <summary>Sets the title badge corner radius of a page.</summary>
+    public static void SetBadgeCornerRadius(BindableObject page, double value) => page.SetValue(BadgeCornerRadiusProperty, value);
+
+    #endregion
+
+    #region BadgePosition
+
+    /// <summary>
+    /// Whether the title badge goes before or after the text.
+    /// </summary>
+    public static readonly BindableProperty BadgePositionProperty = BindableProperty.CreateAttached(
+        "BadgePosition", typeof(NavigationBadgePosition), typeof(NavigationTitle), NavigationBadgePosition.After);
+
+    /// <summary>Gets the title badge position of a page.</summary>
+    public static NavigationBadgePosition GetBadgePosition(BindableObject page) => (NavigationBadgePosition)page.GetValue(BadgePositionProperty);
+
+    /// <summary>Sets the title badge position of a page.</summary>
+    public static void SetBadgePosition(BindableObject page, NavigationBadgePosition value) => page.SetValue(BadgePositionProperty, value);
+
+    #endregion
+
     #region SubtitleBadge
 
     /// <summary>
-    /// A short text in a pill outline before the subtitle, such as a code. Null or empty shows no badge.
+    /// A short text in a pill next to the subtitle, such as a code. Null or empty shows no badge.
     /// </summary>
     public static readonly BindableProperty SubtitleBadgeProperty = BindableProperty.CreateAttached(
         "SubtitleBadge", typeof(string), typeof(NavigationTitle), null);
@@ -90,7 +187,7 @@ public static class NavigationTitle
     #region SubtitleBadgeColor
 
     /// <summary>
-    /// The outline and text color of the subtitle badge. Null uses the subtitle color.
+    /// The color of the subtitle badge: its outline and text, or its fill when solid. Null uses the subtitle color.
     /// </summary>
     public static readonly BindableProperty SubtitleBadgeColorProperty = BindableProperty.CreateAttached(
         "SubtitleBadgeColor", typeof(Color), typeof(NavigationTitle), null);
@@ -100,6 +197,103 @@ public static class NavigationTitle
 
     /// <summary>Sets the subtitle badge color of a page.</summary>
     public static void SetSubtitleBadgeColor(BindableObject page, Color value) => page.SetValue(SubtitleBadgeColorProperty, value);
+
+    #endregion
+
+    #region SubtitleBadgeStyle
+
+    /// <summary>
+    /// Whether the subtitle badge is outlined or solid.
+    /// </summary>
+    public static readonly BindableProperty SubtitleBadgeStyleProperty = BindableProperty.CreateAttached(
+        "SubtitleBadgeStyle", typeof(NavigationBadgeStyle), typeof(NavigationTitle), NavigationBadgeStyle.Outlined);
+
+    /// <summary>Gets the subtitle badge style of a page.</summary>
+    public static NavigationBadgeStyle GetSubtitleBadgeStyle(BindableObject page) => (NavigationBadgeStyle)page.GetValue(SubtitleBadgeStyleProperty);
+
+    /// <summary>Sets the subtitle badge style of a page.</summary>
+    public static void SetSubtitleBadgeStyle(BindableObject page, NavigationBadgeStyle value) => page.SetValue(SubtitleBadgeStyleProperty, value);
+
+    #endregion
+
+    #region SubtitleBadgeTextColor
+
+    /// <summary>
+    /// The text color of the subtitle badge. Null uses the badge color when outlined. When solid, null uses black or white, whichever
+    /// reads better on the badge color, or lets the bar show through the text when there is no badge color.
+    /// </summary>
+    public static readonly BindableProperty SubtitleBadgeTextColorProperty = BindableProperty.CreateAttached(
+        "SubtitleBadgeTextColor", typeof(Color), typeof(NavigationTitle), null);
+
+    /// <summary>Gets the subtitle badge text color of a page.</summary>
+    public static Color GetSubtitleBadgeTextColor(BindableObject page) => (Color)page.GetValue(SubtitleBadgeTextColorProperty);
+
+    /// <summary>Sets the subtitle badge text color of a page.</summary>
+    public static void SetSubtitleBadgeTextColor(BindableObject page, Color value) => page.SetValue(SubtitleBadgeTextColorProperty, value);
+
+    #endregion
+
+    #region SubtitleBadgePadding
+
+    /// <summary>
+    /// The space on the left and right of the text in the subtitle badge. A negative value uses the standard space.
+    /// </summary>
+    public static readonly BindableProperty SubtitleBadgePaddingProperty = BindableProperty.CreateAttached(
+        "SubtitleBadgePadding", typeof(double), typeof(NavigationTitle), -1d);
+
+    /// <summary>Gets the subtitle badge padding of a page.</summary>
+    public static double GetSubtitleBadgePadding(BindableObject page) => (double)page.GetValue(SubtitleBadgePaddingProperty);
+
+    /// <summary>Sets the subtitle badge padding of a page.</summary>
+    public static void SetSubtitleBadgePadding(BindableObject page, double value) => page.SetValue(SubtitleBadgePaddingProperty, value);
+
+    #endregion
+
+    #region SubtitleBadgeSpacing
+
+    /// <summary>
+    /// The gap between the subtitle badge and the text next to it. A negative value uses the standard gap.
+    /// </summary>
+    public static readonly BindableProperty SubtitleBadgeSpacingProperty = BindableProperty.CreateAttached(
+        "SubtitleBadgeSpacing", typeof(double), typeof(NavigationTitle), -1d);
+
+    /// <summary>Gets the subtitle badge spacing of a page.</summary>
+    public static double GetSubtitleBadgeSpacing(BindableObject page) => (double)page.GetValue(SubtitleBadgeSpacingProperty);
+
+    /// <summary>Sets the subtitle badge spacing of a page.</summary>
+    public static void SetSubtitleBadgeSpacing(BindableObject page, double value) => page.SetValue(SubtitleBadgeSpacingProperty, value);
+
+    #endregion
+
+    #region SubtitleBadgeCornerRadius
+
+    /// <summary>
+    /// The corner radius of the subtitle badge, up to half its height. A negative value uses the standard corners, which are fully round.
+    /// </summary>
+    public static readonly BindableProperty SubtitleBadgeCornerRadiusProperty = BindableProperty.CreateAttached(
+        "SubtitleBadgeCornerRadius", typeof(double), typeof(NavigationTitle), -1d);
+
+    /// <summary>Gets the subtitle badge corner radius of a page.</summary>
+    public static double GetSubtitleBadgeCornerRadius(BindableObject page) => (double)page.GetValue(SubtitleBadgeCornerRadiusProperty);
+
+    /// <summary>Sets the subtitle badge corner radius of a page.</summary>
+    public static void SetSubtitleBadgeCornerRadius(BindableObject page, double value) => page.SetValue(SubtitleBadgeCornerRadiusProperty, value);
+
+    #endregion
+
+    #region SubtitleBadgePosition
+
+    /// <summary>
+    /// Whether the subtitle badge goes before or after the text.
+    /// </summary>
+    public static readonly BindableProperty SubtitleBadgePositionProperty = BindableProperty.CreateAttached(
+        "SubtitleBadgePosition", typeof(NavigationBadgePosition), typeof(NavigationTitle), NavigationBadgePosition.Before);
+
+    /// <summary>Gets the subtitle badge position of a page.</summary>
+    public static NavigationBadgePosition GetSubtitleBadgePosition(BindableObject page) => (NavigationBadgePosition)page.GetValue(SubtitleBadgePositionProperty);
+
+    /// <summary>Sets the subtitle badge position of a page.</summary>
+    public static void SetSubtitleBadgePosition(BindableObject page, NavigationBadgePosition value) => page.SetValue(SubtitleBadgePositionProperty, value);
 
     #endregion
 

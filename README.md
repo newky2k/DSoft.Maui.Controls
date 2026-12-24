@@ -379,6 +379,8 @@ On a foldable that reports its fold (iOS 27.1 and later and Android, both on .NE
 
 # NavigationTitle
 
+![NavigationTitle](https://raw.githubusercontent.com/newky2k/DSoft.Maui.Controls/refs/heads/main/images/NavigationTitle.png)
+
 Attached properties that add a subtitle, an icon and badges to the page title in the native bar of a `NavigationPage`. No `TitleView` is needed, and the standard navigation handlers are kept.
 
 ```csharp
@@ -388,8 +390,10 @@ builder.UseMauiApp<App>().UseDSNavigationTitle();
 ```xaml
 <ContentPage Title="My Forms"
              mauic:NavigationTitle.Badge="40"
+             mauic:NavigationTitle.BadgeStyle="Solid"
              mauic:NavigationTitle.Subtitle="15-DEC-2026"
              mauic:NavigationTitle.SubtitleBadge="ABC_DEF"
+             mauic:NavigationTitle.SubtitleBadgeStyle="Solid"
              mauic:NavigationTitle.SubtitleBadgeColor="RoyalBlue"
              mauic:NavigationTitle.Icon="logo.png">
 ```
@@ -398,10 +402,24 @@ builder.UseMauiApp<App>().UseDSNavigationTitle();
 |---|---|
 | `Subtitle` | Text under the title |
 | `Icon` | Image before the title. A `FontImageSource` without a `Color` follows the title color |
-| `Badge`, `BadgeColor` | Outlined text after the title, such as a count. Uses the title color by default |
-| `SubtitleBadge`, `SubtitleBadgeColor` | Pill before the subtitle, such as a code. Uses the subtitle color by default |
+| `Badge` | Short text next to the title, such as a count. Hidden when empty |
+| `SubtitleBadge` | Short text in a pill next to the subtitle, such as a code. Hidden when empty |
 | `FontFamily` | Registered font for the title, subtitle and badges |
 | `IsCentered` | Centers the title on Android. iOS decides the position itself |
+
+Both badges have the same options. Each name below starts with `Badge` or `SubtitleBadge`, for example `BadgeStyle` and `SubtitleBadgeStyle`.
+
+| Option | Description |
+|---|---|
+| `...Style` | `Outlined` (default) or `Solid` |
+| `...Color` | The outline and text, or the fill when solid. Uses the title or subtitle color by default |
+| `...TextColor` | The text. By default the same as `...Color` when outlined, and black or white when solid, whichever reads better. A solid badge without any color shows the bar through its text |
+| `...Padding` | Space on the left and right of the text |
+| `...Spacing` | Gap between the badge and the title or subtitle |
+| `...CornerRadius` | 0 is square. Limited to half the badge height, which is fully round |
+| `...Position` | `Before` or `After` the text. The title badge goes after and the subtitle badge before by default |
+
+`Padding`, `Spacing` and `CornerRadius` use the standard look when they are not set or negative.
 
 - iOS and Mac Catalyst before 26, and Windows, show only the standard title.
 - The title and subtitle follow `NavigationPage.BarTextColor`. A `TitleView` replaces all of it.

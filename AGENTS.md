@@ -68,7 +68,7 @@ There is no automated test project. Verification is done manually by running the
 | ColorPickerPage | ColorPickerView, ColorWheelView |
 | WizardPage | WizardView |
 | SegmentedControlPage | SegmentedControl |
-| NavigationTitlePage | NavigationTitle |
+| NavigationTitlePage, NavigationBadgeOptionsPage | NavigationTitle |
 
 When adding or modifying a control, add or update the corresponding demo page in `MauiSampleApp`.
 
