@@ -57,6 +57,12 @@ public class NavigationTitlePage : ContentPage
             subtitleBadge.Text = "ABC_DEF";
         }
 
+        var badgeOptions = new Button { Text = "Title badge options" };
+        badgeOptions.Clicked += async (s, e) => await Navigation.PushAsync(new NavigationBadgeOptionsPage(this, isSubtitle: false));
+
+        var subtitleBadgeOptions = new Button { Text = "Subtitle badge options" };
+        subtitleBadgeOptions.Clicked += async (s, e) => await Navigation.PushAsync(new NavigationBadgeOptionsPage(this, isSubtitle: true));
+
         var font = new Button { Text = "Toggle font" };
         font.Clicked += (s, e) => NavigationTitle.SetFontFamily(this, NavigationTitle.GetFontFamily(this) is null ? "OpenSansSemibold" : null);
 
@@ -79,7 +85,7 @@ public class NavigationTitlePage : ContentPage
             {
                 Padding = 20,
                 Spacing = 2,
-                Children = { new Label { Text = "Subtitle" }, entry, icon, badge, subtitleBadge, withSubtitle, withoutSubtitle, title, font, centered, color, titleView, close }
+                Children = { new Label { Text = "Subtitle" }, entry, icon, badge, badgeOptions, subtitleBadge, subtitleBadgeOptions, withSubtitle, withoutSubtitle, title, font, centered, color, titleView, close }
             }
         };
     }

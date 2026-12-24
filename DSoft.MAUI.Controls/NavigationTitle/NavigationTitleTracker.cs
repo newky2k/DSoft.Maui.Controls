@@ -20,10 +20,26 @@ internal partial class NavigationTitleTracker
     /// <summary>A loaded icon, kept on its page so going back to the page shows the icon straight away.</summary>
     private sealed record LoadedIcon(ImageSource Source, IImageSourceServiceResult<PlatformImage> Result);
 
+    /// <summary>One badge. Negative sizes and null colors mean the standard value.</summary>
+    internal sealed record Badge(
+        string Text, NavigationBadgeStyle Style, Color Color, Color OwnTextColor, double Padding, double Spacing, double CornerRadius,
+        NavigationBadgePosition Position, bool IsPill)
+    {
+        public bool IsSolid => Style == NavigationBadgeStyle.Solid;
+
+        /// <summary>
+        /// Null when there is no color to use: the text then takes the color of the title, or is cut out of a solid badge.
+        /// </summary>
+        public Color TextColor => OwnTextColor ?? (IsSolid ? GetContrastColor(Color) : Color);
+
+        private static Color GetContrastColor(Color color) => color is null
+            ? null
+            : color.Red * 0.299f + color.Green * 0.587f + color.Blue * 0.114f > 0.6f ? Colors.Black : Colors.White;
+    }
+
     /// <summary>What to show in the bar. Texts are null when there is nothing to show.</summary>
     private sealed record TitleContent(
-        string Title, string Subtitle, PlatformImage Icon, bool TintIcon, string Badge, Color BadgeColor,
-        string SubtitleBadge, Color SubtitleBadgeColor, string FontFamily, bool IsCentered, Color TextColor);
+        string Title, string Subtitle, PlatformImage Icon, bool TintIcon, Badge Badge, Badge SubtitleBadge, string FontFamily, bool IsCentered, Color TextColor);
 
     #region Fields
 
@@ -33,8 +49,20 @@ internal partial class NavigationTitleTracker
         NavigationTitle.IconProperty.PropertyName,
         NavigationTitle.BadgeProperty.PropertyName,
         NavigationTitle.BadgeColorProperty.PropertyName,
+        NavigationTitle.BadgeStyleProperty.PropertyName,
+        NavigationTitle.BadgeTextColorProperty.PropertyName,
+        NavigationTitle.BadgePaddingProperty.PropertyName,
+        NavigationTitle.BadgeSpacingProperty.PropertyName,
+        NavigationTitle.BadgeCornerRadiusProperty.PropertyName,
+        NavigationTitle.BadgePositionProperty.PropertyName,
         NavigationTitle.SubtitleBadgeProperty.PropertyName,
         NavigationTitle.SubtitleBadgeColorProperty.PropertyName,
+        NavigationTitle.SubtitleBadgeStyleProperty.PropertyName,
+        NavigationTitle.SubtitleBadgeTextColorProperty.PropertyName,
+        NavigationTitle.SubtitleBadgePaddingProperty.PropertyName,
+        NavigationTitle.SubtitleBadgeSpacingProperty.PropertyName,
+        NavigationTitle.SubtitleBadgeCornerRadiusProperty.PropertyName,
+        NavigationTitle.SubtitleBadgePositionProperty.PropertyName,
         NavigationTitle.FontFamilyProperty.PropertyName,
         NavigationTitle.IsCenteredProperty.PropertyName,
         Page.TitleProperty.PropertyName,
@@ -150,10 +178,8 @@ internal partial class NavigationTitleTracker
             icon is not null && loaded?.Source == icon ? loaded.Result?.Value : null,
             // An uncolored font icon is drawn in white, so it is tinted to match the title instead.
             icon is FontImageSource { Color: null },
-            NullIfEmpty(NavigationTitle.GetBadge(_page)),
-            NavigationTitle.GetBadgeColor(_page),
-            NullIfEmpty(NavigationTitle.GetSubtitleBadge(_page)),
-            NavigationTitle.GetSubtitleBadgeColor(_page),
+            CreateTitleBadge(_page),
+            CreateSubtitleBadge(_page),
             NullIfEmpty(NavigationTitle.GetFontFamily(_page)),
             NavigationTitle.GetIsCentered(_page),
             _navigationPage.BarTextColor));
@@ -200,6 +226,16 @@ internal partial class NavigationTitleTracker
 
         previous?.Result?.Dispose();
     }
+
+    private static Badge CreateTitleBadge(Page page) => NullIfEmpty(NavigationTitle.GetBadge(page)) is not string text ? null : new Badge(
+        text, NavigationTitle.GetBadgeStyle(page), NavigationTitle.GetBadgeColor(page), NavigationTitle.GetBadgeTextColor(page),
+        NavigationTitle.GetBadgePadding(page), NavigationTitle.GetBadgeSpacing(page), NavigationTitle.GetBadgeCornerRadius(page),
+        NavigationTitle.GetBadgePosition(page), IsPill: false);
+
+    private static Badge CreateSubtitleBadge(Page page) => NullIfEmpty(NavigationTitle.GetSubtitleBadge(page)) is not string text ? null : new Badge(
+        text, NavigationTitle.GetSubtitleBadgeStyle(page), NavigationTitle.GetSubtitleBadgeColor(page), NavigationTitle.GetSubtitleBadgeTextColor(page),
+        NavigationTitle.GetSubtitleBadgePadding(page), NavigationTitle.GetSubtitleBadgeSpacing(page), NavigationTitle.GetSubtitleBadgeCornerRadius(page),
+        NavigationTitle.GetSubtitleBadgePosition(page), IsPill: true);
 
     private static string NullIfEmpty(string value) => string.IsNullOrEmpty(value) ? null : value;
 

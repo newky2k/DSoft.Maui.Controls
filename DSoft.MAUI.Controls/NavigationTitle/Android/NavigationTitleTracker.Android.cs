@@ -41,16 +41,18 @@ internal partial class NavigationTitleTracker
 
         var typeface = content.FontFamily is null ? null : GetFontManager()?.GetTypeface(MauiFont.OfSize(content.FontFamily, 0));
 
+        var density = platformToolbar.Resources?.DisplayMetrics?.Density ?? 1;
+
         platformToolbar.TitleCentered = content.IsCentered;
         platformToolbar.SubtitleCentered = content.IsCentered;
-        platformToolbar.TitleFormatted = CreateTitle(content, typeface);
-        platformToolbar.SubtitleFormatted = CreateSubtitle(content, typeface);
+        platformToolbar.TitleFormatted = CreateTitle(content, typeface, density);
+        platformToolbar.SubtitleFormatted = CreateSubtitle(content, typeface, density);
 
         if (GetSubtitleColor(platformToolbar, content.TextColor) is ColorStateList subtitleColor)
             platformToolbar.SetSubtitleTextColor(subtitleColor);
     }
 
-    private static ICharSequence CreateTitle(TitleContent content, Typeface typeface)
+    private static ICharSequence CreateTitle(TitleContent content, Typeface typeface, float density)
     {
         var title = new SpannableStringBuilder();
 
@@ -60,36 +62,51 @@ internal partial class NavigationTitleTracker
             title.Append(" ");
         }
 
-        title.Append(content.Title);
-
-        if (content.Badge is not null)
-        {
-            title.Append("  ");
-            title.Append(content.Badge, new BadgeSpan(content.BadgeColor, isPill: false), SpanTypes.ExclusiveExclusive);
-        }
+        AppendWithBadge(title, content.Title, content.Badge, density);
 
         return Finish(title, typeface);
     }
 
-    private static ICharSequence CreateSubtitle(TitleContent content, Typeface typeface)
+    private static ICharSequence CreateSubtitle(TitleContent content, Typeface typeface, float density)
     {
         if (content.Subtitle is null && content.SubtitleBadge is null)
             return null;
 
         var subtitle = new SpannableStringBuilder();
 
-        if (content.SubtitleBadge is not null)
-        {
-            subtitle.Append(content.SubtitleBadge, new BadgeSpan(content.SubtitleBadgeColor, isPill: true), SpanTypes.ExclusiveExclusive);
-
-            if (content.Subtitle is not null)
-                subtitle.Append("  ");
-        }
-
-        if (content.Subtitle is not null)
-            subtitle.Append(content.Subtitle);
+        AppendWithBadge(subtitle, content.Subtitle, content.SubtitleBadge, density);
 
         return Finish(subtitle, typeface);
+    }
+
+    private static void AppendWithBadge(SpannableStringBuilder line, string text, Badge badge, float density)
+    {
+        if (badge?.Position == NavigationBadgePosition.Before)
+        {
+            line.Append(badge.Text, new BadgeSpan(badge, density), SpanTypes.ExclusiveExclusive);
+
+            if (!string.IsNullOrEmpty(text))
+                AppendGap(line, badge, density);
+        }
+
+        if (!string.IsNullOrEmpty(text))
+            line.Append(text);
+
+        if (badge?.Position == NavigationBadgePosition.After)
+        {
+            if (!string.IsNullOrEmpty(text))
+                AppendGap(line, badge, density);
+
+            line.Append(badge.Text, new BadgeSpan(badge, density), SpanTypes.ExclusiveExclusive);
+        }
+    }
+
+    private static void AppendGap(SpannableStringBuilder line, Badge badge, float density)
+    {
+        if (badge.Spacing < 0)
+            line.Append("  ");
+        else
+            line.Append(" ", new GapSpan((int)System.Math.Round(badge.Spacing * density)), SpanTypes.ExclusiveExclusive);
     }
 
     private static ICharSequence Finish(SpannableStringBuilder text, Typeface typeface)
