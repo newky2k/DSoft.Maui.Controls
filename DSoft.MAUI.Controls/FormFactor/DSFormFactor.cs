@@ -83,8 +83,12 @@ public static class DSFormFactor
         CurrentChanged?.Invoke(null, new FormFactorChangedEventArgs(value));
     }
 
-    /// <summary>The rule. The hinge decides while the app fills the screen; otherwise the shorter side of the window does.</summary>
-    internal static FormFactor Decide(HingeState hinge, double shorterSide, bool fillsScreen)
+    /// <summary>
+    /// The rule. The hinge decides while the app fills the screen; otherwise the size of the window does. That is the width for a
+    /// window on a tablet or desktop, where a wide window can be short. It is the shorter side everywhere else, so a phone on its
+    /// side stays a phone.
+    /// </summary>
+    internal static FormFactor Decide(HingeState hinge, double width, double height, bool fillsScreen, bool isLargeDevice)
     {
         if (fillsScreen)
         {
@@ -99,7 +103,10 @@ public static class DSFormFactor
             }
         }
 
-        return shorterSide >= TabletMinimumSize ? FormFactor.Tablet : FormFactor.Phone;
+        // A known hinge means a foldable, which keeps its phone layout in a small split screen window.
+        var size = isLargeDevice && !fillsScreen && hinge == HingeState.Unknown ? width : Math.Min(width, height);
+
+        return size >= TabletMinimumSize ? FormFactor.Tablet : FormFactor.Phone;
     }
 
     private static FormFactor Estimate()
@@ -109,7 +116,7 @@ public static class DSFormFactor
             var display = DeviceDisplay.Current.MainDisplayInfo;
             if (display.Density > 0 && display.Width > 0 && display.Height > 0)
             {
-                return Decide(HingeState.Unknown, Math.Min(display.Width, display.Height) / display.Density, true);
+                return Decide(HingeState.Unknown, display.Width / display.Density, display.Height / display.Density, true, false);
             }
         }
         catch (Exception)

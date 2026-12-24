@@ -50,12 +50,12 @@ internal sealed partial class FormFactorTracker
 
     private void Update()
     {
-        if (_platformWindow is null || !TryMeasure(out var shorterSide, out var fillsScreen))
+        if (_platformWindow is null || !TryMeasure(out var width, out var height, out var fillsScreen, out var isLargeDevice))
         {
             return;
         }
 
-        Value = DSFormFactor.Decide(_hinge, shorterSide, fillsScreen);
+        Value = DSFormFactor.Decide(_hinge, width, height, fillsScreen, isLargeDevice);
         DSFormFactor.UpdateCurrent();
     }
 
@@ -68,11 +68,13 @@ internal sealed partial class FormFactorTracker
     {
     }
 
-    private bool TryMeasure(out double shorterSide, out bool fillsScreen)
+    private bool TryMeasure(out double width, out double height, out bool fillsScreen, out bool isLargeDevice)
     {
-        shorterSide = Math.Min(Window.Width, Window.Height);
+        width = Window.Width;
+        height = Window.Height;
         fillsScreen = false;
-        return shorterSide > 0;
+        isLargeDevice = DeviceInfo.Current.Idiom != DeviceIdiom.Phone;
+        return width > 0 && height > 0;
     }
 #endif
 }

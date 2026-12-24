@@ -48,7 +48,7 @@ namespace Microsoft.Maui.Hosting
         /// folding, unfolding and window size. Hinge state needs .NET 11; on .NET 10 only the window size is used.
         /// </summary>
         /// <param name="builder">The app builder.</param>
-        /// <param name="tabletMinimumSize">Shorter side of the window, in device-independent units, from which it counts as a tablet.</param>
+        /// <param name="tabletMinimumSize">Window size, in device-independent units, from which it counts as a tablet: the width of a window on a tablet or desktop, otherwise the shorter side.</param>
         /// <param name="partiallyOpenIsTablet">Whether a partly open foldable counts as a tablet.</param>
         public static MauiAppBuilder UseDSFormFactor(this MauiAppBuilder builder, double tabletMinimumSize = DSFormFactor.DefaultTabletMinimumSize, bool partiallyOpenIsTablet = true)
         {

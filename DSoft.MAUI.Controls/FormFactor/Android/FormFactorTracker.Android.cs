@@ -5,6 +5,9 @@ namespace DSoft.Maui.Controls;
 
 internal sealed partial class FormFactorTracker
 {
+    // The smallest screen width from which Android itself treats a device as a tablet.
+    private const double TabletScreenSize = 600;
+
 #if NET11_0_OR_GREATER
     private HingeTracker _hingeTracker;
 
@@ -28,10 +31,10 @@ internal sealed partial class FormFactorTracker
     }
 #endif
 
-    private bool TryMeasure(out double shorterSide, out bool fillsScreen)
+    private bool TryMeasure(out double width, out double height, out bool fillsScreen, out bool isLargeDevice)
     {
-        shorterSide = 0;
-        fillsScreen = false;
+        width = height = 0;
+        fillsScreen = isLargeDevice = false;
 
         if (_platformWindow is not Activity activity || activity.WindowManager?.CurrentWindowMetrics?.Bounds is not { } bounds)
         {
@@ -39,9 +42,16 @@ internal sealed partial class FormFactorTracker
         }
 
         var density = activity.Resources?.DisplayMetrics?.Density ?? 1;
-        shorterSide = Math.Min(bounds.Width(), bounds.Height()) / density;
+        width = bounds.Width() / density;
+        height = bounds.Height() / density;
+
+        if (activity.WindowManager.MaximumWindowMetrics?.Bounds is { } screen)
+        {
+            isLargeDevice = Math.Min(screen.Width(), screen.Height()) / density >= TabletScreenSize;
+        }
+
         fillsScreen = !activity.IsInMultiWindowMode;
-        return shorterSide > 0;
+        return width > 0 && height > 0;
     }
 }
 #endif

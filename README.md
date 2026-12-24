@@ -423,6 +423,7 @@ DSFormFactor.CurrentChanged += OnFormFactorChanged;
 |---|---|
 | Foldable open or partly open, app fills the screen | `Tablet` (partly open can be changed) |
 | Foldable closed | `Phone` |
+| Window on an iPad, Mac or Android tablet that does not fill the screen | `Tablet` when the window is 600 or more wide, whatever its height |
 | Anything else, including split screen on an open foldable | `Tablet` when the shorter side of the window is 600 or more |
 
 ## Notes

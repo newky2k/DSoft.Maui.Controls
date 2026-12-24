@@ -48,10 +48,10 @@ internal sealed partial class FormFactorTracker
     }
 #endif
 
-    private bool TryMeasure(out double shorterSide, out bool fillsScreen)
+    private bool TryMeasure(out double width, out double height, out bool fillsScreen, out bool isLargeDevice)
     {
-        shorterSide = 0;
-        fillsScreen = false;
+        width = height = 0;
+        fillsScreen = isLargeDevice = false;
 
         if (_platformWindow is not UIWindow window)
         {
@@ -59,13 +59,15 @@ internal sealed partial class FormFactorTracker
         }
 
         var size = window.Bounds.Size;
-        shorterSide = Math.Min(size.Width, size.Height);
+        width = size.Width;
+        height = size.Height;
+        isLargeDevice = window.TraitCollection.UserInterfaceIdiom is UIUserInterfaceIdiom.Pad or UIUserInterfaceIdiom.Mac;
 
         // Compare side by side whichever way round each is, because the two can rotate at different moments.
         var screen = (window.WindowScene?.Screen ?? window.Screen).Bounds.Size;
-        fillsScreen = shorterSide >= Math.Min(screen.Width, screen.Height) - 1
+        fillsScreen = Math.Min(size.Width, size.Height) >= Math.Min(screen.Width, screen.Height) - 1
             && Math.Max(size.Width, size.Height) >= Math.Max(screen.Width, screen.Height) - 1;
-        return shorterSide > 0;
+        return width > 0 && height > 0;
     }
 }
 #endif
