@@ -126,6 +126,11 @@
             await Navigation.PushModalAsync(new NavigationPage(dlg));
         }
 
+        private async void OnFormFactorPageClicked(object sender, EventArgs e)
+        {
+            await Navigation.PushModalAsync(new NavigationPage(new FormFactorPage()));
+        }
+
         private async void OnNavigationTitlePageClicked(object sender, EventArgs e)
         {
             await Navigation.PushModalAsync(new NavigationPage(new NavigationTitlePage()) { BarTextColor = null });

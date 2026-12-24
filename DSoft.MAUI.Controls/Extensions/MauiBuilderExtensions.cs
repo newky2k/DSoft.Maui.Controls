@@ -44,6 +44,30 @@ namespace Microsoft.Maui.Hosting
         }
 
         /// <summary>
+        /// Opt in to live <see cref="DSFormFactor"/> updates: <see cref="DSFormFactor.Current"/> and <c>OnFormFactor</c> then follow
+        /// folding, unfolding and window size. Hinge state needs .NET 11; on .NET 10 only the window size is used.
+        /// </summary>
+        /// <param name="builder">The app builder.</param>
+        /// <param name="tabletMinimumSize">Window size, in device-independent units, from which it counts as a tablet: the width of a window on a tablet or desktop, otherwise the shorter side.</param>
+        /// <param name="partiallyOpenIsTablet">Whether a partly open foldable counts as a tablet.</param>
+        public static MauiAppBuilder UseDSFormFactor(this MauiAppBuilder builder, double tabletMinimumSize = DSFormFactor.DefaultTabletMinimumSize, bool partiallyOpenIsTablet = true)
+        {
+            DSFormFactor.TabletMinimumSize = tabletMinimumSize;
+            DSFormFactor.PartiallyOpenIsTablet = partiallyOpenIsTablet;
+
+            // Before the content, so the value is right by the time the first page is built on screen.
+            Microsoft.Maui.Handlers.WindowHandler.Mapper.PrependToMapping(nameof(IWindow.Content), (handler, window) =>
+            {
+                if (window is Window mauiWindow && handler.PlatformView is { } platformWindow)
+                {
+                    DSFormFactor.Track(mauiWindow, platformWindow);
+                }
+            });
+
+            return builder;
+        }
+
+        /// <summary>
         /// Opt in to <see cref="NavigationTitle"/>, a native subtitle, title icon and badges in the bar of a <c>NavigationPage</c>
         /// on iOS 26 and later, Mac Catalyst 26 and later, and Android. The standard navigation handlers are kept. Without this
         /// call the <c>NavigationTitle</c> properties have no effect. Shell is not supported.

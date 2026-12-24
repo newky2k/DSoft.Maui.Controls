@@ -42,6 +42,8 @@ Features:
     - iOS-style calendar date/time picker with month navigation, a scrollable `SpinnerPickerView`-based month/year picker, an optional "Today" button, today highlight, min/max date enforcement, optional range selection, and a `SpinnerPickerView`-based time picker
 - `DSFlyoutPage`
     - `FlyoutPage` with custom handlers for tablets and foldables: menu on the left or right, Push or Overlay presentation, custom menu width, dimmed detail, docked menu above a width threshold, and hinge-aware sizing on foldables (iOS, Mac Catalyst, Android on .NET 11). Opt in with `UseDSFlyoutPage()`. See [DSFlyoutPage](#dsflyoutpage)
+- `DSFormFactor`
+    - Tells the app whether to show its phone or tablet layout, live, as a foldable opens and closes or the window is resized. Includes the `OnFormFactor` markup extension, a changing version of `OnIdiom`. Opt in with `UseDSFormFactor()`. See [DSFormFactor](#dsformfactor)
 - `NavigationTitle`
     - Subtitle, icon and badges in the native navigation bar without a `TitleView` (iOS and Mac Catalyst 26+, Android). Opt in with `UseDSNavigationTitle()`. See [NavigationTitle](#navigationtitle)
 
@@ -376,6 +378,60 @@ On a foldable that reports its fold (iOS 27.1 and later and Android, both on .NE
 
 - On Android with the menu on the right, the standard menu button is hidden and a toolbar button is added to the detail's current page instead.
 - The standard Android FlyoutPage docks on tablet sized screens in landscape. Set `FlyoutLayoutBehavior="Popover"` to keep a drawer.
+
+# DSFormFactor
+
+`DeviceInfo.Idiom` never changes while the app runs, so a foldable is stuck with one layout whether it is open or closed. `DSFormFactor` gives a `Phone` or `Tablet` answer that updates when the device folds or unfolds, or the window changes size.
+
+## Setup
+
+```csharp
+builder.UseDSFormFactor();
+
+// Or with your own rules
+builder.UseDSFormFactor(tabletMinimumSize: 700, partiallyOpenIsTablet: false);
+```
+
+Without this call the value is worked out once from the screen size and never changes.
+
+## XAML
+
+```xaml
+xmlns:dsoft="http://dsoft.maui/schemas/controls"
+
+<Grid ColumnDefinitions="{dsoft:OnFormFactor Phone='*', Tablet='*,*'}"
+      Padding="{dsoft:OnFormFactor Phone=20, Tablet=100}" />
+```
+
+`Default` is used for a form factor with no value of its own. `OnFormFactor` creates a binding, so it works on bindable properties and in style setters, but not on plain properties.
+
+## Code
+
+```csharp
+if (DSFormFactor.Current == FormFactor.Tablet) { ... }
+
+// The window that shows this page, for apps with more than one window
+var formFactor = page.GetFormFactor();
+
+// Static event: unsubscribe when the page goes away
+DSFormFactor.CurrentChanged += OnFormFactorChanged;
+```
+
+## The rule
+
+| Situation | Result |
+|---|---|
+| Foldable open or partly open, app fills the screen | `Tablet` (partly open can be changed) |
+| Foldable closed | `Phone` |
+| Window on an iPad, Mac or Android tablet that does not fill the screen | `Tablet` when the window is 600 or more wide, whatever its height |
+| Anything else, including split screen on an open foldable | `Tablet` when the shorter side of the window is 600 or more |
+
+## Notes
+
+- Hinge state needs .NET 11, and iOS 27.1 on iOS. Everywhere else only the window size is used.
+- On iOS the value changes to `Phone` before the system switches to the outer screen, so it can be used for orientation locks.
+- A narrow window on an iPad or Android tablet is `Phone`. If you lock orientation on phones, also check `DeviceInfo.Idiom` so a real tablet is not locked.
+- `Current` and `OnFormFactor` follow the app's main window. Use `GetFormFactor()` on a page for other windows.
 
 # NavigationTitle
 
