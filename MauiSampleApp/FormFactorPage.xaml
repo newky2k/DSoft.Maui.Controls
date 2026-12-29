@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:dsoft="http://dsoft.maui/schemas/controls"
+             x:Class="MauiSampleApp.FormFactorPage"
+             Title="Form Factor">
+    <ContentPage.Resources>
+        <Style x:Key="TileText" TargetType="Label">
+            <Setter Property="FontSize" Value="{dsoft:OnFormFactor Phone=Medium, Tablet=Large}" />
+        </Style>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="{dsoft:OnFormFactor Phone='16,12', Tablet='60,24'}" Spacing="16">
+            <Label x:Name="CurrentLabel" FontSize="24" FontAttributes="Bold" />
+            <Label Text="{dsoft:OnFormFactor Phone='One column', Tablet='Two columns'}" />
+
+            <Grid ColumnDefinitions="{dsoft:OnFormFactor Phone='*,0', Tablet='*,*'}" RowDefinitions="Auto,Auto" RowSpacing="12" ColumnSpacing="12">
+                <Border Padding="20" BackgroundColor="{dsoft:OnFormFactor Phone=SteelBlue, Tablet=SeaGreen}">
+                    <Label Text="First" Style="{StaticResource TileText}" TextColor="White" />
+                </Border>
+                <Border Padding="20" BackgroundColor="{dsoft:OnFormFactor Phone=SteelBlue, Tablet=SeaGreen}"
+                        Grid.Row="{dsoft:OnFormFactor Phone=1, Tablet=0}"
+                        Grid.Column="{dsoft:OnFormFactor Phone=0, Tablet=1}">
+                    <Label Text="Second" Style="{StaticResource TileText}" TextColor="White" />
+                </Border>
+            </Grid>
+
+            <Label Text="Tablet only" IsVisible="{dsoft:OnFormFactor False, Tablet=True}" />
+            <Label Text="Changes" FontAttributes="Bold" />
+            <Label x:Name="LogLabel" />
+            <Button Text="Close demo" Clicked="OnCloseClicked" HorizontalOptions="Start" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

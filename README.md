@@ -42,6 +42,10 @@ Features:
     - iOS-style calendar date/time picker with month navigation, a scrollable `SpinnerPickerView`-based month/year picker, an optional "Today" button, today highlight, min/max date enforcement, optional range selection, and a `SpinnerPickerView`-based time picker
 - `DSFlyoutPage`
     - `FlyoutPage` with custom handlers for tablets and foldables: menu on the left or right, Push or Overlay presentation, custom menu width, dimmed detail, docked menu above a width threshold, and hinge-aware sizing on foldables (iOS, Mac Catalyst, Android on .NET 11). Opt in with `UseDSFlyoutPage()`. See [DSFlyoutPage](#dsflyoutpage)
+- `DSFormFactor`
+    - Tells the app whether to show its phone or tablet layout, live, as a foldable opens and closes or the window is resized. Includes the `OnFormFactor` markup extension, a changing version of `OnIdiom`. Opt in with `UseDSFormFactor()`. See [DSFormFactor](#dsformfactor)
+- `NavigationTitle`
+    - Subtitle, icon and badges in the native navigation bar without a `TitleView` (iOS and Mac Catalyst 26+, Android). Opt in with `UseDSNavigationTitle()`. See [NavigationTitle](#navigationtitle)
 
 This packages also contains `PanPinchContainer` based on `PanPinchContainer` by [CodingOctocat](https://github.com/CodingOctocat/MauiPanPinchContainer)
 
@@ -374,6 +378,108 @@ On a foldable that reports its fold (iOS 27.1 and later and Android, both on .NE
 
 - On Android with the menu on the right, the standard menu button is hidden and a toolbar button is added to the detail's current page instead.
 - The standard Android FlyoutPage docks on tablet sized screens in landscape. Set `FlyoutLayoutBehavior="Popover"` to keep a drawer.
+
+# DSFormFactor
+
+`DeviceInfo.Idiom` never changes while the app runs, so a foldable is stuck with one layout whether it is open or closed. `DSFormFactor` gives a `Phone` or `Tablet` answer that updates when the device folds or unfolds, or the window changes size.
+
+## Setup
+
+```csharp
+builder.UseDSFormFactor();
+
+// Or with your own rules
+builder.UseDSFormFactor(tabletMinimumSize: 700, partiallyOpenIsTablet: false);
+```
+
+Without this call the value is worked out once from the screen size and never changes.
+
+## XAML
+
+```xaml
+xmlns:dsoft="http://dsoft.maui/schemas/controls"
+
+<Grid ColumnDefinitions="{dsoft:OnFormFactor Phone='*', Tablet='*,*'}"
+      Padding="{dsoft:OnFormFactor Phone=20, Tablet=100}" />
+```
+
+`Default` is used for a form factor with no value of its own. `OnFormFactor` creates a binding, so it works on bindable properties and in style setters, but not on plain properties.
+
+## Code
+
+```csharp
+if (DSFormFactor.Current == FormFactor.Tablet) { ... }
+
+// The window that shows this page, for apps with more than one window
+var formFactor = page.GetFormFactor();
+
+// Static event: unsubscribe when the page goes away
+DSFormFactor.CurrentChanged += OnFormFactorChanged;
+```
+
+## The rule
+
+| Situation | Result |
+|---|---|
+| Foldable open or partly open, app fills the screen | `Tablet` (partly open can be changed) |
+| Foldable closed | `Phone` |
+| Window on an iPad, Mac or Android tablet that does not fill the screen | `Tablet` when the window is 600 or more wide, whatever its height |
+| Anything else, including split screen on an open foldable | `Tablet` when the shorter side of the window is 600 or more |
+
+## Notes
+
+- Hinge state needs .NET 11, and iOS 27.1 on iOS. Everywhere else only the window size is used.
+- On iOS the value changes to `Phone` before the system switches to the outer screen, so it can be used for orientation locks.
+- A narrow window on an iPad or Android tablet is `Phone`. If you lock orientation on phones, also check `DeviceInfo.Idiom` so a real tablet is not locked.
+- `Current` and `OnFormFactor` follow the app's main window. Use `GetFormFactor()` on a page for other windows.
+
+# NavigationTitle
+
+![NavigationTitle](https://raw.githubusercontent.com/newky2k/DSoft.Maui.Controls/refs/heads/main/images/NavigationTitle.png)
+
+Attached properties that add a subtitle, an icon and badges to the page title in the native bar of a `NavigationPage`. No `TitleView` is needed, and the standard navigation handlers are kept.
+
+```csharp
+builder.UseMauiApp<App>().UseDSNavigationTitle();
+```
+
+```xaml
+<ContentPage Title="My Forms"
+             mauic:NavigationTitle.Badge="40"
+             mauic:NavigationTitle.BadgeStyle="Solid"
+             mauic:NavigationTitle.Subtitle="15-DEC-2026"
+             mauic:NavigationTitle.SubtitleBadge="ABC_DEF"
+             mauic:NavigationTitle.SubtitleBadgeStyle="Solid"
+             mauic:NavigationTitle.SubtitleBadgeColor="RoyalBlue"
+             mauic:NavigationTitle.Icon="logo.png">
+```
+
+| Property | Description |
+|---|---|
+| `Subtitle` | Text under the title |
+| `Icon` | Image before the title. A `FontImageSource` without a `Color` follows the title color |
+| `Badge` | Short text next to the title, such as a count. Hidden when empty |
+| `SubtitleBadge` | Short text in a pill next to the subtitle, such as a code. Hidden when empty |
+| `FontFamily` | Registered font for the title, subtitle and badges |
+| `IsCentered` | Centers the title on Android. iOS decides the position itself |
+
+Both badges have the same options. Each name below starts with `Badge` or `SubtitleBadge`, for example `BadgeStyle` and `SubtitleBadgeStyle`.
+
+| Option | Description |
+|---|---|
+| `...Style` | `Outlined` (default) or `Solid` |
+| `...Color` | The outline and text, or the fill when solid. Uses the title or subtitle color by default |
+| `...TextColor` | The text. By default the same as `...Color` when outlined, and black or white when solid, whichever reads better. A solid badge without any color shows the bar through its text |
+| `...Padding` | Space on the left and right of the text |
+| `...Spacing` | Gap between the badge and the title or subtitle |
+| `...CornerRadius` | 0 is square. Limited to half the badge height, which is fully round |
+| `...Position` | `Before` or `After` the text. The title badge goes after and the subtitle badge before by default |
+
+`Padding`, `Spacing` and `CornerRadius` use the standard look when they are not set or negative.
+
+- iOS and Mac Catalyst before 26, and Windows, show only the standard title.
+- The title and subtitle follow `NavigationPage.BarTextColor`. A `TitleView` replaces all of it.
+- Shell is not supported.
 
 # Segmented Control
 
